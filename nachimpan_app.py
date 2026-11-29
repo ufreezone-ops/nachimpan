@@ -2654,26 +2654,36 @@ if _scroll_to_origin_anchor:
         <script>
         (() => {
             const selector = __ORIGIN_SELECTOR__;
+            const doc = window.parent.document;
+            let observer = null;
+            let timeoutId = null;
+            let restored = false;
             const restoreOrigin = () => {
+                if (restored) return true;
                 try {
-                    const target = window.parent.document.querySelector(selector);
+                    const target = doc.querySelector(selector);
                     if (target) {
                         target.scrollIntoView({
                             behavior: "instant",
                             block: "center",
                             inline: "nearest"
                         });
+                        restored = true;
+                        if (observer) observer.disconnect();
+                        if (timeoutId) clearTimeout(timeoutId);
                         return true;
                     }
                 } catch (e) {}
                 return false;
             };
-            // Streamlit이 탭 본문을 다시 그린 뒤 원래 나침반 버튼을 찾아 위치를 복원한다.
+            // Streamlit이 원래 위치의 요소를 다시 그리는 순간을 감시해 스크롤을 복원한다.
             requestAnimationFrame(() => requestAnimationFrame(() => {
-                restoreOrigin();
-                setTimeout(restoreOrigin, 180);
-                setTimeout(restoreOrigin, 420);
-                setTimeout(restoreOrigin, 760);
+                if (restoreOrigin()) return;
+                observer = new MutationObserver(() => restoreOrigin());
+                observer.observe(doc.documentElement, { childList: true, subtree: true });
+                timeoutId = setTimeout(() => {
+                    if (observer) observer.disconnect();
+                }, 5000);
             }));
         })();
         </script>
@@ -6087,6 +6097,13 @@ body:has(.st-key-retirement-connection-platform) .st-key-retirement-connection-s
                 f".st-key-retirement-top-previous-clickable {{ --report-number:'{_previous_number}'; --report-color:{_previous_color}; --report-title-color:#FFFFFF; --report-card-bg:{_connection_panel_color}; }}"
                 f".st-key-retirement-top-next-clickable {{ --report-number:'{_next_number}'; --report-color:{_next_color}; --report-title-color:#FFFFFF; --report-card-bg:{_connection_panel_color}; }}"
                 + (".st-key-retirement-top-previous-clickable [data-testid='stButton'] button::before { display:none !important; }" if not _previous_record else "")
+                + (
+                    ".st-key-retirement-connection-platform .st-key-retirement-top-previous-clickable [data-testid='stButton'] button:disabled, "
+                    ".st-key-retirement-connection-platform .st-key-retirement-top-previous-clickable [data-testid='stButton'] button:disabled *, "
+                    ".st-key-retirement-connection-platform .st-key-retirement-top-previous-clickable [data-testid='stButton'] button:disabled p "
+                    "{ opacity:1 !important; color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; }"
+                    if not _previous_record else ""
+                )
                 + (
                     ".st-key-retirement-connection-platform .st-key-retirement-top-next-button [data-testid='stButton'] button, "
                     ".st-key-retirement-connection-platform .st-key-retirement-top-next-button [data-testid='stButton'] button *, "
