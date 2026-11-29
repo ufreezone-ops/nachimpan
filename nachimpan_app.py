@@ -2659,38 +2659,139 @@ if _scroll_to_origin_anchor:
             let quietTimer = null;
             let timeoutId = null;
             let finalTimer = null;
-            let restored = false;
+            let debugBefore = null;
+            let debugAfterImmediate = null;
+            let debugAfterDelay = null;
+
+            const describeElement = (el) => {
+                const style = window.parent.getComputedStyle(el);
+                const rect = el.getBoundingClientRect();
+                const classText = typeof el.className === "string"
+                    ? el.className.split(/\\s+/).filter(Boolean).slice(0, 3).join(".")
+                    : "";
+                return {
+                    node: el.tagName.toLowerCase() +
+                        (el.id ? "#" + el.id : "") +
+                        (classText ? "." + classText : ""),
+                    testid: el.getAttribute("data-testid") || "",
+                    overflowY: style.overflowY,
+                    top: Math.round(rect.top),
+                    height: Math.round(rect.height),
+                    clientHeight: el.clientHeight,
+                    scrollHeight: el.scrollHeight,
+                    scrollTop: Math.round(el.scrollTop)
+                };
+            };
+
+            const collectSnapshot = (target) => {
+                if (!target) return { found: false, selector };
+                const rect = target.getBoundingClientRect();
+                const ancestors = [];
+                let node = target.parentElement;
+                while (node && node !== doc.documentElement) {
+                    const style = window.parent.getComputedStyle(node);
+                    if (
+                        node.scrollHeight > node.clientHeight + 2 ||
+                        style.overflowY === "auto" ||
+                        style.overflowY === "scroll"
+                    ) {
+                        ancestors.push(describeElement(node));
+                    }
+                    node = node.parentElement;
+                }
+                const scrolling = doc.scrollingElement;
+                if (scrolling && !ancestors.some(item => item.node === describeElement(scrolling).node)) {
+                    ancestors.push(describeElement(scrolling));
+                }
+                return {
+                    found: true,
+                    target: {
+                        node: target.tagName.toLowerCase() +
+                            (target.id ? "#" + target.id : ""),
+                        top: Math.round(rect.top),
+                        bottom: Math.round(rect.bottom),
+                        height: Math.round(rect.height)
+                    },
+                    ancestors
+                };
+            };
+
+            const showDiagnostics = () => {
+                try {
+                    const old = doc.getElementById("nachimpan-scroll-restore-debug");
+                    if (old) old.remove();
+                    const panel = doc.createElement("div");
+                    panel.id = "nachimpan-scroll-restore-debug";
+                    panel.style.cssText = [
+                        "position:fixed",
+                        "top:3.4rem",
+                        "right:8px",
+                        "z-index:2147483647",
+                        "max-width:min(430px, calc(100vw - 16px))",
+                        "max-height:45vh",
+                        "overflow:auto",
+                        "padding:10px",
+                        "border:2px solid #D97706",
+                        "border-radius:8px",
+                        "background:#111827",
+                        "color:#F9FAFB",
+                        "font:11px/1.4 monospace",
+                        "white-space:pre-wrap",
+                        "overflow-wrap:anywhere",
+                        "box-shadow:0 4px 18px rgba(0,0,0,.35)"
+                    ].join(";");
+                    const pre = doc.createElement("pre");
+                    pre.style.cssText = "margin:0;font:inherit;white-space:pre-wrap;";
+                    pre.textContent = JSON.stringify({
+                        selector,
+                        before: debugBefore,
+                        afterImmediate: debugAfterImmediate,
+                        afterDelay: debugAfterDelay
+                    }, null, 2);
+                    panel.appendChild(pre);
+                    doc.body.appendChild(panel);
+                } catch (e) {}
+            };
+
             const scrollToOrigin = () => {
                 try {
                     const target = doc.querySelector(selector);
-                    if (!target) return false;
+                    if (!target) {
+                        debugAfterImmediate = { found: false, selector };
+                        return false;
+                    }
+                    debugBefore = debugBefore || collectSnapshot(target);
                     target.scrollIntoView({
                         behavior: "instant",
                         block: "center",
                         inline: "nearest"
                     });
+                    debugAfterImmediate = collectSnapshot(target);
                     return true;
                 } catch (e) {
+                    debugAfterImmediate = { error: String(e), selector };
                     return false;
                 }
             };
+
             const scheduleRestoreAfterLayout = () => {
                 if (quietTimer) clearTimeout(quietTimer);
-                // 화면을 그리는 변화가 500ms 동안 멈춘 뒤 위치를 복원한다.
                 quietTimer = setTimeout(() => {
                     requestAnimationFrame(() => requestAnimationFrame(() => {
                         if (!scrollToOrigin()) return;
-                        restored = true;
-                        // Streamlit의 마지막 레이아웃 보정으로 위치가 밀리는 경우 한 번 더 맞춘다.
-                        finalTimer = setTimeout(scrollToOrigin, 250);
+                        finalTimer = setTimeout(() => {
+                            scrollToOrigin();
+                            debugAfterDelay = collectSnapshot(doc.querySelector(selector));
+                        }, 250);
                         setTimeout(() => {
                             if (observer) observer.disconnect();
                             if (timeoutId) clearTimeout(timeoutId);
-                        }, 700);
+                            showDiagnostics();
+                        }, 1000);
                     }));
                 }, 500);
             };
-            // 대상 요소가 생기는 것뿐 아니라 탭 본문 배치가 안정될 때까지 변화를 감시한다.
+
             observer = new MutationObserver(scheduleRestoreAfterLayout);
             observer.observe(doc.documentElement, { childList: true, subtree: true });
             scheduleRestoreAfterLayout();
@@ -2698,6 +2799,11 @@ if _scroll_to_origin_anchor:
                 if (observer) observer.disconnect();
                 if (quietTimer) clearTimeout(quietTimer);
                 if (finalTimer) clearTimeout(finalTimer);
+                debugAfterDelay = {
+                    timeout: "8초 내 복귀 스크립트가 안정화되지 않음",
+                    current: collectSnapshot(doc.querySelector(selector))
+                };
+                showDiagnostics();
             }, 8000);
         })();
         </script>
