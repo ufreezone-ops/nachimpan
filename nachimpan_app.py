@@ -7177,11 +7177,11 @@ if selected_page == "우리집 가계부":
 #--------------------------------------------------------
 # 6.01.09 | 고급 모드 — 우리 가정 생애 소득(예상) 차트
 #--------------------------------------------------------
+        # [6.01.09.01] 생애 소득 제목·나침반 통합 버튼
         with st.container(horizontal=True, vertical_alignment="center", gap=None, key="lifetime-income-title-row"):
-            st.markdown("### 우리 가정 생애 소득(예상)")
             if not st.session_state.get("_retirement_explorer_open", False):
                 if st.button(
-                    "🧭",
+                    "우리 가정 생애 소득(예상) 🧭",
                     key="source_lifetime_income_guide",
                     help="생애 소득곡선과 연결된 보고서·통계 자료 살펴보기",
                     type="tertiary",
@@ -17464,6 +17464,70 @@ st.markdown(
     div.st-key-retirement-connection-close-cta {
         padding-bottom: 0 !important;
         margin-bottom: 0 !important;
+    }
+
+    /* [6.01.09.01] 생애 소득 제목·나침반: 제목 전체를 단일 클릭 영역으로 표시 */
+    div.st-key-lifetime-income-title-row[data-testid="stHorizontalBlock"] {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 0 !important;
+        width: max-content !important;
+        max-width: 100% !important;
+    }
+    div.st-key-lifetime-income-title-row .st-key-source_lifetime_income_guide,
+    div.st-key-lifetime-income-title-row .st-key-source_lifetime_income_guide [data-testid="stElementContainer"],
+    div.st-key-lifetime-income-title-row .st-key-source_lifetime_income_guide [data-testid="stButton"] {
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: max-content !important;
+        flex: 0 0 auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    div.st-key-lifetime-income-title-row .st-key-source_lifetime_income_guide [data-testid="stButton"] button,
+    div.st-key-lifetime-income-title-row .st-key-source_lifetime_income_guide [data-testid="stButton"] button:hover,
+    div.st-key-lifetime-income-title-row .st-key-source_lifetime_income_guide [data-testid="stButton"] button:focus,
+    div.st-key-lifetime-income-title-row .st-key-source_lifetime_income_guide [data-testid="stButton"] button:focus-visible,
+    div.st-key-lifetime-income-title-row .st-key-source_lifetime_income_guide [data-testid="stButton"] button:active {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: max-content !important;
+        height: auto !important;
+        min-height: 2.45rem !important;
+        margin: 0 !important;
+        padding: 0.12rem 0 !important;
+        transform: translateY(4.2px) !important;
+        border: 0 !important;
+        outline: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        background-color: transparent !important;
+        background-image: none !important;
+        box-shadow: none !important;
+        color: #F8FAFC !important;
+        -webkit-text-fill-color: #F8FAFC !important;
+        font-size: 28.8px !important;
+        font-weight: 700 !important;
+        line-height: 1.2 !important;
+        white-space: nowrap !important;
+        text-decoration: none !important;
+        gap: 0 !important;
+    }
+    div.st-key-lifetime-income-title-row .st-key-source_lifetime_income_guide [data-testid="stButton"] button p,
+    div.st-key-lifetime-income-title-row .st-key-source_lifetime_income_guide [data-testid="stButton"] button span {
+        margin: 0 !important;
+        padding: 0 !important;
+        color: inherit !important;
+        -webkit-text-fill-color: inherit !important;
+        font-size: 28.8px !important;
+        font-weight: 700 !important;
+        line-height: 1.2 !important;
+        text-decoration: none !important;
     }
     </style>
     """,
