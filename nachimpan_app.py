@@ -2667,7 +2667,7 @@ if _scroll_to_origin_anchor:
                 const style = window.parent.getComputedStyle(el);
                 const rect = el.getBoundingClientRect();
                 const classText = typeof el.className === "string"
-                    ? el.className.split(/\\s+/).filter(Boolean).slice(0, 3).join(".")
+                    ? el.className.split(/\s+/).filter(Boolean).slice(0, 3).join(".")
                     : "";
                 return {
                     node: el.tagName.toLowerCase() +
