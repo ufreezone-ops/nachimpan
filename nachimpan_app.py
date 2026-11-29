@@ -2683,8 +2683,37 @@ if _scroll_to_origin_anchor:
                 };
             };
 
+            const getTargetMatches = () => {
+                return Array.from(doc.querySelectorAll(selector)).map((el, index) => {
+                    const rect = el.getBoundingClientRect();
+                    const style = window.parent.getComputedStyle(el);
+                    return {
+                        el,
+                        index,
+                        width: Math.round(rect.width),
+                        height: Math.round(rect.height),
+                        top: Math.round(rect.top),
+                        display: style.display,
+                        visibility: style.visibility,
+                        clientRects: el.getClientRects().length
+                    };
+                });
+            };
+
+            const findVisibleTarget = () => {
+                const matches = getTargetMatches();
+                const visible = matches.find(item =>
+                    item.width > 0 &&
+                    item.height > 0 &&
+                    item.display !== "none" &&
+                    item.visibility !== "hidden" &&
+                    item.clientRects > 0
+                );
+                return { target: visible ? visible.el : null, matches };
+            };
+
             const collectSnapshot = (target) => {
-                if (!target) return { found: false, selector };
+                if (!target) return { found: false, selector, matches: getTargetMatches() };
                 const rect = target.getBoundingClientRect();
                 const ancestors = [];
                 let node = target.parentElement;
@@ -2755,9 +2784,14 @@ if _scroll_to_origin_anchor:
 
             const scrollToOrigin = () => {
                 try {
-                    const target = doc.querySelector(selector);
+                    const result = findVisibleTarget();
+                    const target = result.target;
                     if (!target) {
-                        debugAfterImmediate = { found: false, selector };
+                        debugAfterImmediate = {
+                            found: false,
+                            selector,
+                            matches: result.matches
+                        };
                         return false;
                     }
                     debugBefore = debugBefore || collectSnapshot(target);
@@ -2781,7 +2815,7 @@ if _scroll_to_origin_anchor:
                         if (!scrollToOrigin()) return;
                         finalTimer = setTimeout(() => {
                             scrollToOrigin();
-                            debugAfterDelay = collectSnapshot(doc.querySelector(selector));
+                            debugAfterDelay = collectSnapshot(findVisibleTarget().target);
                         }, 250);
                         setTimeout(() => {
                             if (observer) observer.disconnect();
@@ -2801,7 +2835,7 @@ if _scroll_to_origin_anchor:
                 if (finalTimer) clearTimeout(finalTimer);
                 debugAfterDelay = {
                     timeout: "8초 내 복귀 스크립트가 안정화되지 않음",
-                    current: collectSnapshot(doc.querySelector(selector))
+                    current: collectSnapshot(findVisibleTarget().target)
                 };
                 showDiagnostics();
             }, 8000);
