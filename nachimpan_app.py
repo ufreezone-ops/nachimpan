@@ -2656,35 +2656,49 @@ if _scroll_to_origin_anchor:
             const selector = __ORIGIN_SELECTOR__;
             const doc = window.parent.document;
             let observer = null;
+            let quietTimer = null;
             let timeoutId = null;
+            let finalTimer = null;
             let restored = false;
-            const restoreOrigin = () => {
-                if (restored) return true;
+            const scrollToOrigin = () => {
                 try {
                     const target = doc.querySelector(selector);
-                    if (target) {
-                        target.scrollIntoView({
-                            behavior: "instant",
-                            block: "center",
-                            inline: "nearest"
-                        });
-                        restored = true;
-                        if (observer) observer.disconnect();
-                        if (timeoutId) clearTimeout(timeoutId);
-                        return true;
-                    }
-                } catch (e) {}
-                return false;
+                    if (!target) return false;
+                    target.scrollIntoView({
+                        behavior: "instant",
+                        block: "center",
+                        inline: "nearest"
+                    });
+                    return true;
+                } catch (e) {
+                    return false;
+                }
             };
-            // Streamlit이 원래 위치의 요소를 다시 그리는 순간을 감시해 스크롤을 복원한다.
-            requestAnimationFrame(() => requestAnimationFrame(() => {
-                if (restoreOrigin()) return;
-                observer = new MutationObserver(() => restoreOrigin());
-                observer.observe(doc.documentElement, { childList: true, subtree: true });
-                timeoutId = setTimeout(() => {
-                    if (observer) observer.disconnect();
-                }, 5000);
-            }));
+            const scheduleRestoreAfterLayout = () => {
+                if (quietTimer) clearTimeout(quietTimer);
+                // 화면을 그리는 변화가 500ms 동안 멈춘 뒤 위치를 복원한다.
+                quietTimer = setTimeout(() => {
+                    requestAnimationFrame(() => requestAnimationFrame(() => {
+                        if (!scrollToOrigin()) return;
+                        restored = true;
+                        // Streamlit의 마지막 레이아웃 보정으로 위치가 밀리는 경우 한 번 더 맞춘다.
+                        finalTimer = setTimeout(scrollToOrigin, 250);
+                        setTimeout(() => {
+                            if (observer) observer.disconnect();
+                            if (timeoutId) clearTimeout(timeoutId);
+                        }, 700);
+                    }));
+                }, 500);
+            };
+            // 대상 요소가 생기는 것뿐 아니라 탭 본문 배치가 안정될 때까지 변화를 감시한다.
+            observer = new MutationObserver(scheduleRestoreAfterLayout);
+            observer.observe(doc.documentElement, { childList: true, subtree: true });
+            scheduleRestoreAfterLayout();
+            timeoutId = setTimeout(() => {
+                if (observer) observer.disconnect();
+                if (quietTimer) clearTimeout(quietTimer);
+                if (finalTimer) clearTimeout(finalTimer);
+            }, 8000);
         })();
         </script>
         """.replace(
@@ -6101,7 +6115,7 @@ body:has(.st-key-retirement-connection-platform) .st-key-retirement-connection-s
                     ".st-key-retirement-connection-platform .st-key-retirement-top-previous-clickable [data-testid='stButton'] button:disabled, "
                     ".st-key-retirement-connection-platform .st-key-retirement-top-previous-clickable [data-testid='stButton'] button:disabled *, "
                     ".st-key-retirement-connection-platform .st-key-retirement-top-previous-clickable [data-testid='stButton'] button:disabled p "
-                    "{ opacity:1 !important; color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; }"
+                    "{ opacity:1 !important; background:#FFFFFF !important; color:#285C36 !important; -webkit-text-fill-color:#285C36 !important; }"
                     if not _previous_record else ""
                 )
                 + (
