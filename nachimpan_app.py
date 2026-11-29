@@ -2657,171 +2657,58 @@ if _scroll_to_origin_anchor:
             const doc = window.parent.document;
             let observer = null;
             let quietTimer = null;
+            let settleTimer = null;
             let timeoutId = null;
-            let finalTimer = null;
-            let debugBefore = null;
-            let debugAfterImmediate = null;
-            let debugAfterDelay = null;
 
-            const describeElement = (el) => {
-                const style = window.parent.getComputedStyle(el);
-                const rect = el.getBoundingClientRect();
-                const classText = typeof el.className === "string"
-                    ? el.className.split(/\s+/).filter(Boolean).slice(0, 3).join(".")
-                    : "";
-                return {
-                    node: el.tagName.toLowerCase() +
-                        (el.id ? "#" + el.id : "") +
-                        (classText ? "." + classText : ""),
-                    testid: el.getAttribute("data-testid") || "",
-                    overflowY: style.overflowY,
-                    top: Math.round(rect.top),
-                    height: Math.round(rect.height),
-                    clientHeight: el.clientHeight,
-                    scrollHeight: el.scrollHeight,
-                    scrollTop: Math.round(el.scrollTop)
-                };
-            };
-
-            const getTargetMatches = () => {
-                return Array.from(doc.querySelectorAll(selector)).map((el, index) => {
+            // 동일 선택자에 숨겨진 요소가 먼저 잡히는 경우를 피하고,
+            // 실제 화면에 표시되는 요소만 복귀 대상으로 사용한다.
+            const findVisibleTarget = () => {
+                return Array.from(doc.querySelectorAll(selector)).find(el => {
                     const rect = el.getBoundingClientRect();
                     const style = window.parent.getComputedStyle(el);
-                    return {
-                        el,
-                        index,
-                        width: Math.round(rect.width),
-                        height: Math.round(rect.height),
-                        top: Math.round(rect.top),
-                        display: style.display,
-                        visibility: style.visibility,
-                        clientRects: el.getClientRects().length
-                    };
-                });
-            };
-
-            const findVisibleTarget = () => {
-                const matches = getTargetMatches();
-                const visible = matches.find(item =>
-                    item.width > 0 &&
-                    item.height > 0 &&
-                    item.display !== "none" &&
-                    item.visibility !== "hidden" &&
-                    item.clientRects > 0
-                );
-                return { target: visible ? visible.el : null, matches };
-            };
-
-            const collectSnapshot = (target) => {
-                if (!target) return { found: false, selector, matches: getTargetMatches() };
-                const rect = target.getBoundingClientRect();
-                const ancestors = [];
-                let node = target.parentElement;
-                while (node && node !== doc.documentElement) {
-                    const style = window.parent.getComputedStyle(node);
-                    if (
-                        node.scrollHeight > node.clientHeight + 2 ||
-                        style.overflowY === "auto" ||
-                        style.overflowY === "scroll"
-                    ) {
-                        ancestors.push(describeElement(node));
-                    }
-                    node = node.parentElement;
-                }
-                const scrolling = doc.scrollingElement;
-                if (scrolling && !ancestors.some(item => item.node === describeElement(scrolling).node)) {
-                    ancestors.push(describeElement(scrolling));
-                }
-                return {
-                    found: true,
-                    target: {
-                        node: target.tagName.toLowerCase() +
-                            (target.id ? "#" + target.id : ""),
-                        top: Math.round(rect.top),
-                        bottom: Math.round(rect.bottom),
-                        height: Math.round(rect.height)
-                    },
-                    ancestors
-                };
-            };
-
-            const showDiagnostics = () => {
-                try {
-                    const old = doc.getElementById("nachimpan-scroll-restore-debug");
-                    if (old) old.remove();
-                    const panel = doc.createElement("div");
-                    panel.id = "nachimpan-scroll-restore-debug";
-                    panel.style.cssText = [
-                        "position:fixed",
-                        "top:3.4rem",
-                        "right:8px",
-                        "z-index:2147483647",
-                        "max-width:min(430px, calc(100vw - 16px))",
-                        "max-height:45vh",
-                        "overflow:auto",
-                        "padding:10px",
-                        "border:2px solid #D97706",
-                        "border-radius:8px",
-                        "background:#111827",
-                        "color:#F9FAFB",
-                        "font:11px/1.4 monospace",
-                        "white-space:pre-wrap",
-                        "overflow-wrap:anywhere",
-                        "box-shadow:0 4px 18px rgba(0,0,0,.35)"
-                    ].join(";");
-                    const pre = doc.createElement("pre");
-                    pre.style.cssText = "margin:0;font:inherit;white-space:pre-wrap;";
-                    pre.textContent = JSON.stringify({
-                        selector,
-                        before: debugBefore,
-                        afterImmediate: debugAfterImmediate,
-                        afterDelay: debugAfterDelay
-                    }, null, 2);
-                    panel.appendChild(pre);
-                    doc.body.appendChild(panel);
-                } catch (e) {}
+                    return (
+                        rect.width > 0 &&
+                        rect.height > 0 &&
+                        style.display !== "none" &&
+                        style.visibility !== "hidden" &&
+                        el.getClientRects().length > 0
+                    );
+                }) || null;
             };
 
             const scrollToOrigin = () => {
                 try {
-                    const result = findVisibleTarget();
-                    const target = result.target;
-                    if (!target) {
-                        debugAfterImmediate = {
-                            found: false,
-                            selector,
-                            matches: result.matches
-                        };
-                        return false;
-                    }
-                    debugBefore = debugBefore || collectSnapshot(target);
+                    const target = findVisibleTarget();
+                    if (!target) return false;
                     target.scrollIntoView({
                         behavior: "instant",
                         block: "center",
                         inline: "nearest"
                     });
-                    debugAfterImmediate = collectSnapshot(target);
                     return true;
                 } catch (e) {
-                    debugAfterImmediate = { error: String(e), selector };
                     return false;
                 }
             };
 
+            const finish = () => {
+                if (observer) observer.disconnect();
+                if (quietTimer) clearTimeout(quietTimer);
+                if (settleTimer) clearTimeout(settleTimer);
+                if (timeoutId) clearTimeout(timeoutId);
+            };
+
+            // 탭 전환 뒤 Streamlit의 DOM·레이아웃 변경이 멈춘 시점에
+            // 실제 표시 요소로 이동하고, 레이아웃 보정 후 한 번 더 위치를 고정한다.
             const scheduleRestoreAfterLayout = () => {
                 if (quietTimer) clearTimeout(quietTimer);
                 quietTimer = setTimeout(() => {
                     requestAnimationFrame(() => requestAnimationFrame(() => {
                         if (!scrollToOrigin()) return;
-                        finalTimer = setTimeout(() => {
+                        settleTimer = setTimeout(() => {
                             scrollToOrigin();
-                            debugAfterDelay = collectSnapshot(findVisibleTarget().target);
+                            finish();
                         }, 250);
-                        setTimeout(() => {
-                            if (observer) observer.disconnect();
-                            if (timeoutId) clearTimeout(timeoutId);
-                            showDiagnostics();
-                        }, 1000);
                     }));
                 }, 500);
             };
@@ -2829,16 +2716,10 @@ if _scroll_to_origin_anchor:
             observer = new MutationObserver(scheduleRestoreAfterLayout);
             observer.observe(doc.documentElement, { childList: true, subtree: true });
             scheduleRestoreAfterLayout();
-            timeoutId = setTimeout(() => {
-                if (observer) observer.disconnect();
-                if (quietTimer) clearTimeout(quietTimer);
-                if (finalTimer) clearTimeout(finalTimer);
-                debugAfterDelay = {
-                    timeout: "8초 내 복귀 스크립트가 안정화되지 않음",
-                    current: collectSnapshot(findVisibleTarget().target)
-                };
-                showDiagnostics();
-            }, 8000);
+
+            // 대상이 늦게 생성되는 경우를 위해 잠시 재시도하되,
+            // 복귀 대상이 끝내 나타나지 않으면 감시를 정리한다.
+            timeoutId = setTimeout(finish, 8000);
         })();
         </script>
         """.replace(
