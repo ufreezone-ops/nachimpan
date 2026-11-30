@@ -1219,6 +1219,9 @@ if _invite_requested:
             or (_invite_entry == "stats" and _invite_source)
         ):
             st.session_state["_invite_error"] = "초대 링크의 자료 정보가 올바르지 않습니다."
+        elif _invite_entry == "stats":
+            # 통계 자료실 초대는 프로필 입력 뒤에도 통계 메뉴를 기본 진입점으로 유지한다.
+            st.session_state["active_navigation_default"] = "통계"
 elif "_invite_mode" not in st.session_state:
     st.session_state["_invite_mode"] = False
 
