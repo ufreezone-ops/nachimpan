@@ -4276,9 +4276,8 @@ def _render_invite_copy_button(entry, source_key, title, region=None):
         </button>
         <div id="nachimpan-invite-status" role="status"
           style="position:absolute;left:0;right:0;bottom:0;height:28px;text-align:center;
-          display:flex;align-items:center;justify-content:center;
           color:#86EFAC;font-size:10px;line-height:1;white-space:nowrap;
-          overflow:hidden;text-overflow:clip;padding:6px 2px 0;box-sizing:border-box;
+          overflow:hidden;text-overflow:clip;padding:0 2px;box-sizing:border-box;
           transform:translateY(6px);"></div>
       </div>
       <script>
