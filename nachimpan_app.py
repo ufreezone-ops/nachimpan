@@ -17656,7 +17656,7 @@ st.markdown(
         }
     }
 
-    /* [6.04.02.09] 2버튼 통계 복귀 영역과 [6.04.02.10] 3버튼 자료보기·연결창 배치 */
+    /* [6.04.02.09] 통계 상단 3버튼과 [6.04.02.10] 자료보기·연결창 3버튼 배치 */
     div.st-key-retirement-stats-return-bar,
     div.st-key-retirement-connection-close-cta,
     div.st-key-retirement-report-connection-cta {
@@ -17667,7 +17667,7 @@ st.markdown(
 
     div.st-key-retirement-stats-return-bar [data-testid="stHorizontalBlock"] {
         display: grid !important;
-        grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(24, minmax(0, 1fr)) !important;
         grid-auto-flow: row !important;
         align-items: center !important;
         gap: 0 !important;
@@ -17688,11 +17688,15 @@ st.markdown(
     }
 
     div.st-key-retirement-stats-return-bar [data-testid="stColumn"]:nth-child(1) {
-        grid-column: 2 / 4 !important;
+        grid-column: 4 / 8 !important;
         grid-row: 1 !important;
     }
     div.st-key-retirement-stats-return-bar [data-testid="stColumn"]:nth-child(2) {
-        grid-column: 4 / 6 !important;
+        grid-column: 10 / 14 !important;
+        grid-row: 1 !important;
+    }
+    div.st-key-retirement-stats-return-bar [data-testid="stColumn"]:nth-child(3) {
+        grid-column: 16 / 20 !important;
         grid-row: 1 !important;
     }
     div.st-key-retirement-connection-close-cta [data-testid="stColumn"]:nth-child(1),
@@ -17711,7 +17715,8 @@ st.markdown(
         grid-row: 1 !important;
     }
 
-    div.st-key-retirement-stats-return-bar [data-testid="stColumn"]:nth-child(n+3) {
+    div.st-key-retirement-connection-close-cta [data-testid="stColumn"]:nth-child(n+4),
+    div.st-key-retirement-report-connection-cta [data-testid="stColumn"]:nth-child(n+4) {
         display: none !important;
     }
     div.st-key-retirement-connection-close-cta [data-testid="stColumn"]:nth-child(n+4),
