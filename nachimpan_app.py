@@ -1178,28 +1178,45 @@ if "answers" not in st.session_state:
 if "advanced_mode" not in st.session_state:
     st.session_state.advanced_mode = False  # 기본값: 누구나 부담 없는 기본 모드로 시작
 
-# [2.01.03.00] 초대 링크는 개인 이력과 분리된 새 익명 세션으로 시작한다.
-if "_invite_mode" not in st.session_state:
-    _invite_requested = str(st.query_params.get("invite", "")) == "1"
-    st.session_state["_invite_mode"] = _invite_requested
-    if _invite_requested:
-        _invite_entry = str(st.query_params.get("entry", "report")).strip().lower()
-        _invite_source = str(st.query_params.get("source", "")).strip()
-        _invite_region_code = str(st.query_params.get("region", "")).strip()
-        st.session_state["_invite_route_params"] = {
-            "entry": _invite_entry,
-            "source": _invite_source,
-            "region_code": _invite_region_code,
+# [2.01.03.00] 초대 링크는 이전 사용자 상태를 비우고 새 익명 세션으로 시작한다.
+_invite_requested = str(st.query_params.get("invite", "")) == "1"
+if _invite_requested:
+    _invite_entry = str(st.query_params.get("entry", "report")).strip().lower()
+    _invite_source = str(st.query_params.get("source", "")).strip()
+    _invite_region_code = str(st.query_params.get("region", "")).strip()
+    _invite_new_route = {
+        "entry": _invite_entry,
+        "source": _invite_source,
+        "region_code": _invite_region_code,
+    }
+    if (
+        not st.session_state.get("_invite_mode", False)
+        or st.session_state.get("_invite_route_params") != _invite_new_route
+    ):
+        _invite_keep = {
+            "_invite_mode", "_invite_route_params", "_invite_route_applied",
+            "_invite_cover_pending", "_invite_region", "_invite_error",
         }
+        for _invite_key in list(st.session_state.keys()):
+            if _invite_key not in _invite_keep:
+                st.session_state.pop(_invite_key, None)
+        st.session_state["_invite_mode"] = True
+        st.session_state["_invite_route_params"] = _invite_new_route
         st.session_state["_invite_cover_pending"] = True
         st.session_state["_invite_route_applied"] = False
         st.session_state["anonymous_id"] = f"#{random.choice('ABCDE')}-{random.randint(101,999)}"
         st.session_state["started"] = False
+        st.session_state["answers"] = {}
+        st.session_state["advanced_mode"] = False
+        st.session_state.pop("_invite_region", None)
+        st.session_state.pop("_invite_error", None)
         if (
             _invite_entry not in {"report", "connection"}
             or not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", _invite_source)
         ):
             st.session_state["_invite_error"] = "초대 링크의 자료 정보가 올바르지 않습니다."
+elif "_invite_mode" not in st.session_state:
+    st.session_state["_invite_mode"] = False
 
 def getv(key, default=0):
     val = st.session_state.get(key, default)
@@ -3662,10 +3679,10 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
                 _own_funds_eok = _applied_price_eok - _loan_eok
             st.markdown(f"### {_housing_region} 지역의 부동산 적용 기준")
             st.markdown(
-                f"- 주택종합 중위가격: {_house_median_eok:.2f}억 원\\n"
-                f"- 아파트 중위가격: {_apt_median_eok:.2f}억 원\\n"
-                f"- 적용 주택가격: {_applied_price_eok:.2f}억 원\\n"
-                f"- 대출 기준: {_loan_eok:.2f}억 원 (LTV {_applied_ltv:.1f}%)\\n"
+                f"- 주택종합 중위가격: {_house_median_eok:.2f}억 원\n"
+                f"- 아파트 중위가격: {_apt_median_eok:.2f}억 원\n"
+                f"- 적용 주택가격: {_applied_price_eok:.2f}억 원\n"
+                f"- 대출 기준: {_loan_eok:.2f}억 원 (LTV {_applied_ltv:.1f}%)\n"
                 f"- 자기자금: {_own_funds_eok:.2f}억 원"
             )
             if _is_representative:
@@ -4210,26 +4227,27 @@ def _render_invite_copy_button(entry, source_key, title, region=None):
         "",
     ))
     _invite_message = (
-        f"'{str(title or '나침반 자료')}' 자료를 공유합니다.\\n"
-        f"자세한 내용은 링크를 클릭해보세요.\\n{_invite_url}"
+        f"'{str(title or '나침반 자료')}' 자료를 공유합니다.\n"
+        f"자세한 내용은 링크를 클릭해보세요.\n{_invite_url}"
     )
     _payload = json.dumps(_invite_message, ensure_ascii=False).replace("</", "<\\/")
     _invite_html = f"""
     <!doctype html>
     <html>
     <body style="margin:0;padding:0;background:transparent;font-family:Arial,sans-serif;">
-      <div style="display:flex;justify-content:center;align-items:center;width:100%;height:44px;">
-        <button id="nachimpan-invite-copy" type="button"
-          style="display:inline-flex;align-items:center;justify-content:center;
-          border:6px solid #FEE500;border-radius:7px;background:#FFFFFF;color:#111111;
-          padding:5.6px;font-size:14.4px;font-weight:600;line-height:1.1;
-          white-space:nowrap;cursor:pointer;">
-          초대
-        </button>
+      <div style="display:flex;flex-direction:column;justify-content:flex-start;align-items:center;width:100%;height:54px;">
+        <div style="display:flex;justify-content:center;align-items:center;width:100%;height:42px;">
+          <button id="nachimpan-invite-copy" type="button"
+            style="display:inline-flex;align-items:center;justify-content:center;
+            border:6px solid #FEE500;border-radius:7px;background:#FFFFFF;color:#111111;
+            padding:5.6px;font-size:14.4px;font-weight:600;line-height:1.1;
+            white-space:nowrap;cursor:pointer;">
+            초대
+          </button>
+        </div>
+        <div id="nachimpan-invite-status" role="status"
+          style="height:12px;text-align:center;color:#244B32;font-size:10px;line-height:1.2;"></div>
       </div>
-      <div id="nachimpan-invite-status" role="status"
-        style="position:absolute;left:0;right:0;top:0;text-align:center;
-        color:#244B32;font-size:11px;line-height:1.2;pointer-events:none;"></div>
       <script>
       (function () {{
         const button = document.getElementById("nachimpan-invite-copy");
