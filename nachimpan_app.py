@@ -4249,7 +4249,7 @@ def _render_invite_copy_button(entry, source_key, title, region=None):
           </button>
         </div>
         <div id="nachimpan-invite-status" role="status"
-          style="height:12px;text-align:center;color:#244B32;font-size:10px;line-height:1.2;"></div>
+          style="height:18px;text-align:center;color:#244B32;font-size:8px;line-height:1.05;white-space:normal;"></div>
       </div>
       <script>
       (function () {{
@@ -4288,7 +4288,7 @@ def _render_invite_copy_button(entry, source_key, title, region=None):
     </body>
     </html>
     """.replace("__PAYLOAD__", _payload)
-    st.components.v1.html(_invite_html, height=54, scrolling=False)
+    st.components.v1.html(_invite_html, height=60, scrolling=False)
 
 
 def _master_report_titles(source_ids, separator=" · "):
@@ -4999,11 +4999,11 @@ def _show_retirement_report_dialog():
                 st.rerun()
         with _invite_col:
             _invite_key = _record.get("source_id") or _record.get("resource_id")
-            _invite_region = (
-                st.session_state.get("_invite_region")
-                or st.session_state.get("housing_region")
-                or st.session_state.get("residence_region")
-            ) if _record.get("source_id") == "6051500-00" else None
+            _invite_region = st.session_state.get("_invite_region") if _record.get("source_id") == "6051500-00" else None
+            if _record.get("source_id") == "6051500-00" and (not _invite_region or _invite_region == "지역 선택"):
+                _invite_region = st.session_state.get("housing_region")
+            if _record.get("source_id") == "6051500-00" and (not _invite_region or _invite_region == "지역 선택"):
+                _invite_region = st.session_state.get("residence_region")
             _render_invite_copy_button("report", _invite_key, _record.get("title", "자료"), _invite_region)
 
 
@@ -6656,11 +6656,11 @@ body:has(.st-key-retirement-connection-platform) .st-key-retirement-connection-s
                 if not _invite_key and _entry_source_ids:
                     _invite_key = _entry_source_ids[0]
                     _invite_record = _by_source.get(_invite_key) or _by_resource.get(_invite_key)
-                _invite_region = (
-                    st.session_state.get("_invite_region")
-                    or st.session_state.get("housing_region")
-                    or st.session_state.get("residence_region")
-                ) if (_invite_record or {}).get("source_id") == "6051500-00" else None
+                _invite_region = st.session_state.get("_invite_region") if (_invite_record or {}).get("source_id") == "6051500-00" else None
+                if (_invite_record or {}).get("source_id") == "6051500-00" and (not _invite_region or _invite_region == "지역 선택"):
+                    _invite_region = st.session_state.get("housing_region")
+                if (_invite_record or {}).get("source_id") == "6051500-00" and (not _invite_region or _invite_region == "지역 선택"):
+                    _invite_region = st.session_state.get("residence_region")
                 _render_invite_copy_button(
                     "connection",
                     _invite_key,
@@ -17644,17 +17644,17 @@ st.markdown(
     }
     div.st-key-retirement-connection-close-cta [data-testid="stColumn"]:nth-child(1),
     div.st-key-retirement-report-connection-cta [data-testid="stColumn"]:nth-child(1) {
-        grid-column: 5 / 9 !important;
+        grid-column: 4 / 10 !important;
         grid-row: 1 !important;
     }
     div.st-key-retirement-connection-close-cta [data-testid="stColumn"]:nth-child(2),
     div.st-key-retirement-report-connection-cta [data-testid="stColumn"]:nth-child(2) {
-        grid-column: 11 / 15 !important;
+        grid-column: 10 / 16 !important;
         grid-row: 1 !important;
     }
     div.st-key-retirement-connection-close-cta [data-testid="stColumn"]:nth-child(3),
     div.st-key-retirement-report-connection-cta [data-testid="stColumn"]:nth-child(3) {
-        grid-column: 17 / 21 !important;
+        grid-column: 16 / 22 !important;
         grid-row: 1 !important;
     }
 
