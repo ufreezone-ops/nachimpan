@@ -10616,7 +10616,7 @@ elif selected_page == "AI 시선":
 #########################################################
 elif selected_page == "통계":
     #--------------------------------------------------------
-    # 6.06.01.00 | 연결창 복귀 버튼 — 스크롤 고정형
+    # 6.06.01.00 | 통계 상단 복귀·초대 버튼 — 스크롤 고정형
     #--------------------------------------------------------
     st.markdown("""
     <style>
@@ -10625,7 +10625,7 @@ elif selected_page == "통계":
         top: calc(7rem - 2.55rem) !important;
         left: 50% !important;
         transform: translateX(-50%) !important;
-        width: max-content !important;
+        width: max(50vw, 216px) !important;
         max-width: calc(100vw - 1.25rem) !important;
         box-sizing: border-box !important;
         z-index: 9999 !important;
@@ -10639,18 +10639,18 @@ elif selected_page == "통계":
         flex-wrap: nowrap !important;
         align-items: center !important;
         justify-content: center !important;
-        gap: 0.3rem !important;
-        width: max-content !important;
-        max-width: calc(100vw - 1.25rem) !important;
+        gap: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
     }
     div.st-key-retirement-stats-return-bar [data-testid="column"] {
-        flex: 0 0 auto !important;
-        width: auto !important;
+        flex: 1 1 0 !important;
+        width: 33.333% !important;
         min-width: 0 !important;
     }
     div.st-key-retirement-stats-return-bar [data-testid="stElementContainer"],
     div.st-key-retirement-stats-return-bar [data-testid="stButton"] {
-        width: auto !important;
+        width: 100% !important;
         display: flex !important;
         justify-content: center !important;
     }
@@ -10683,12 +10683,17 @@ elif selected_page == "통계":
         border-color: #159447 !important;
     }
     @media (max-width: 480px) {
+        div.st-key-retirement-stats-return-bar {
+            width: max(50vw, 216px) !important;
+            max-width: calc(100vw - 1.25rem) !important;
+        }
         div.st-key-retirement-stats-return-bar [data-testid="stHorizontalBlock"] {
-            gap: 0.3rem !important;
+            width: 100% !important;
+            gap: 0 !important;
         }
         div.st-key-retirement-stats-return-bar [data-testid="column"] {
-            flex: 0 0 auto !important;
-            width: auto !important;
+            flex: 1 1 0 !important;
+            width: 33.333% !important;
             min-width: 0 !important;
         }
         div.st-key-retirement-stats-return-bar [data-testid="stButton"] button {
@@ -10700,22 +10705,6 @@ elif selected_page == "통계":
     </style>
     """, unsafe_allow_html=True)
 
-    if st.session_state.get("_retirement_connection_origin_page"):
-        with st.container(key="retirement-stats-return-bar"):
-            _back_connection_col, _back_origin_col = st.columns([1, 1], gap="small")
-            with _back_connection_col:
-                st.button(
-                    "연결",
-                    key="stats_return_to_connection",
-                    on_click=_return_to_retirement_connection,
-                )
-            with _back_origin_col:
-                st.button(
-                    "닫기",
-                    key="stats_return_to_origin",
-                    on_click=_return_to_retirement_origin,
-                )
-
     _active_source_id = st.session_state.get("_active_source_id")
     _source_by_id, _ = _nachimpan_master_report_maps()
     _source_labels = {
@@ -10725,6 +10714,43 @@ elif selected_page == "통계":
     _source_labels.update({
         "6030200-01": "국가데이터처 「2024년 국민이전계정」",
     })
+
+    if st.session_state.get("_retirement_connection_origin_page"):
+        # [6.06.01.00] 통계 상단 3버튼 — 닫기·연결·초대
+        with st.container(key="retirement-stats-return-bar"):
+            _close_origin_col, _back_connection_col, _stats_invite_col = st.columns(
+                [1, 1, 1], gap="small"
+            )
+            with _close_origin_col:
+                st.button(
+                    "닫기",
+                    key="stats_return_to_origin",
+                    on_click=_return_to_retirement_origin,
+                )
+            with _back_connection_col:
+                st.button(
+                    "연결",
+                    key="stats_return_to_connection",
+                    on_click=_return_to_retirement_connection,
+                )
+            with _stats_invite_col:
+                _stats_invite_source_key = (
+                    _active_source_id
+                    or st.session_state.get("_retirement_explorer_source_id")
+                )
+                _stats_invite_region = None
+                if _stats_invite_source_key == "6051500-00":
+                    _stats_invite_region = (
+                        st.session_state.get("_invite_region")
+                        or st.session_state.get("housing_region")
+                        or st.session_state.get("residence_region")
+                    )
+                _render_invite_copy_button(
+                    "report",
+                    _stats_invite_source_key,
+                    _source_labels.get(_stats_invite_source_key, "통계 자료"),
+                    _stats_invite_region,
+                )
     if _active_source_id in _source_labels:
         st.markdown("<div style='height: 42px;'></div>", unsafe_allow_html=True)
         st.caption(f"선택한 출처: {_source_labels[_active_source_id]}")
