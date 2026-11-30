@@ -1211,8 +1211,12 @@ if _invite_requested:
         st.session_state.pop("_invite_region", None)
         st.session_state.pop("_invite_error", None)
         if (
-            _invite_entry not in {"report", "connection"}
-            or not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", _invite_source)
+            _invite_entry not in {"report", "connection", "stats"}
+            or (
+                _invite_entry != "stats"
+                and not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", _invite_source)
+            )
+            or (_invite_entry == "stats" and _invite_source)
         ):
             st.session_state["_invite_error"] = "초대 링크의 자료 정보가 올바르지 않습니다."
 elif "_invite_mode" not in st.session_state:
@@ -4203,15 +4207,17 @@ def _master_report_title(source_id):
 def _render_invite_copy_button(entry, source_key, title, region=None):
     """현재 자료의 공개 진입 URL과 초대 문구를 복사하는 버튼을 표시한다."""
     _source_key = str(source_key or "").strip()
-    if not _source_key:
+    _entry = entry if entry in {"report", "connection", "stats"} else "report"
+    if _entry != "stats" and not _source_key:
         st.caption("공유할 자료를 확인할 수 없습니다.")
         return
 
     _query = {
         "invite": "1",
-        "entry": entry if entry in {"report", "connection"} else "report",
-        "source": _source_key,
+        "entry": _entry,
     }
+    if _source_key:
+        _query["source"] = _source_key
     _region_code = _INVITE_REGION_CODE_BY_NAME.get(str(region or "").strip())
     if _source_key == "6051500-00" and _region_code:
         _query["region"] = _region_code
@@ -10734,23 +10740,10 @@ elif selected_page == "통계":
                     on_click=_return_to_retirement_connection,
                 )
             with _stats_invite_col:
-                _stats_invite_source_key = (
-                    _active_source_id
-                    if _active_source_id in _source_by_id
-                    else None
-                ) or st.session_state.get("_retirement_explorer_source_id")
-                _stats_invite_region = None
-                if _stats_invite_source_key == "6051500-00":
-                    _stats_invite_region = (
-                        st.session_state.get("_invite_region")
-                        or st.session_state.get("housing_region")
-                        or st.session_state.get("residence_region")
-                    )
                 _render_invite_copy_button(
-                    "report",
-                    _stats_invite_source_key,
-                    _source_labels.get(_stats_invite_source_key, "통계 자료"),
-                    _stats_invite_region,
+                    "stats",
+                    None,
+                    "나침반 통계 자료실",
                 )
     if _active_source_id in _source_labels:
         st.markdown("<div style='height: 42px;'></div>", unsafe_allow_html=True)
@@ -12306,7 +12299,14 @@ if (
         or _invite_by_resource.get(_invite_source)
         or _invite_by_legacy.get(_invite_source)
     )
-    if _invite_record and _invite_entry in {"report", "connection"}:
+    if _invite_entry == "stats":
+        # 통계 자료실 전체를 여는 초대는 개별 자료 ID 없이 통계 메뉴로 진입한다.
+        st.session_state["active_navigation_default"] = "통계"
+        st.session_state["active_navigation_key"] = "main_navigation"
+        st.session_state["_pending_nav"] = "통계"
+        st.session_state["_invite_route_applied"] = True
+        st.rerun()
+    elif _invite_record and _invite_entry in {"report", "connection"}:
         _invite_source_id = _invite_record.get("source_id", "")
         _invite_resource_id = _invite_record.get("resource_id", "")
         _invite_history_key = _invite_source_id or _invite_resource_id
