@@ -1774,7 +1774,7 @@ if not st.session_state.get("_invite_mode", False):
     #--------------------------------------------------------
     _dev_enabled = st.secrets.get("DEV_MODE", False)
 
-    if _dev_enabled:
+    if _dev_enabled and not st.session_state.get("_invite_mode", False):
         with st.sidebar:
             st.divider()
             st.markdown("### 🧪 개발자 영역")
