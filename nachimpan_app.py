@@ -4237,19 +4237,18 @@ def _render_invite_copy_button(entry, source_key, title, region=None):
     <!doctype html>
     <html>
     <body style="margin:0;padding:0;background:transparent;font-family:Arial,sans-serif;">
-      <div style="display:flex;flex-direction:column;justify-content:flex-start;align-items:center;width:100%;height:60px;">
-        <div style="display:flex;justify-content:center;align-items:center;width:100%;height:42px;">
-          <button id="nachimpan-invite-copy" type="button"
-            style="display:inline-flex;align-items:center;justify-content:center;
-            box-sizing:border-box;min-height:2.4rem;border:6px solid #FEE500;
-            border-radius:999px;background:#FFFFFF;color:#000000;
-            padding:5.6px;font-size:14.4px;font-weight:850;line-height:1.1;
-            white-space:nowrap;cursor:pointer;">
-            초대
-          </button>
-        </div>
+      <div style="position:relative;display:flex;justify-content:center;align-items:center;width:100%;height:78px;">
+        <button id="nachimpan-invite-copy" type="button"
+          style="display:inline-flex;align-items:center;justify-content:center;
+          box-sizing:border-box;min-height:2.4rem;border:6px solid #FEE500;
+          border-radius:999px;background:#FFFFFF;color:#000000;
+          padding:5.6px;font-size:14.4px;font-weight:850;line-height:1.1;
+          white-space:nowrap;cursor:pointer;">
+          초대
+        </button>
         <div id="nachimpan-invite-status" role="status"
-          style="height:18px;text-align:center;color:#244B32;font-size:8px;line-height:1.05;white-space:normal;"></div>
+          style="position:absolute;left:0;right:0;bottom:0;height:18px;text-align:center;
+          color:#244B32;font-size:8px;line-height:1.05;white-space:normal;"></div>
       </div>
       <script>
       (function () {{
@@ -4305,7 +4304,7 @@ def _render_invite_copy_button(entry, source_key, title, region=None):
     </body>
     </html>
     """.replace("__PAYLOAD__", _payload)
-    st.components.v1.html(_invite_html, height=60, scrolling=False)
+    st.components.v1.html(_invite_html, height=78, scrolling=False)
 
 
 def _master_report_titles(source_ids, separator=" · "):
