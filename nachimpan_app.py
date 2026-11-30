@@ -4237,7 +4237,7 @@ def _render_invite_copy_button(entry, source_key, title, region=None):
     <!doctype html>
     <html>
     <body style="margin:0;padding:0;background:transparent;font-family:Arial,sans-serif;">
-      <div style="display:flex;flex-direction:column;justify-content:flex-start;align-items:center;width:100%;height:54px;">
+      <div style="display:flex;flex-direction:column;justify-content:flex-start;align-items:center;width:100%;height:60px;">
         <div style="display:flex;justify-content:center;align-items:center;width:100%;height:42px;">
           <button id="nachimpan-invite-copy" type="button"
             style="display:inline-flex;align-items:center;justify-content:center;
