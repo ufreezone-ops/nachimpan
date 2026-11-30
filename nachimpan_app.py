@@ -1656,6 +1656,7 @@ def call_gemini_text(prompt_text):
 #--------------------------------------------------------
 # 4.01.01 | 사이드바 렌더링 및 대표사례 원클릭 버튼
 #--------------------------------------------------------
+# [4.02.01.01] 초대 방문자 표지 노출 및 2초 대기
 if st.session_state.get("_invite_mode", False) and st.session_state.get("_invite_cover_pending", False):
     _invite_cover_path = Path(__file__).resolve().parent / "cover.png"
     _cover_left, _cover_center, _cover_right = st.columns([1, 1.8, 1])
@@ -1671,6 +1672,7 @@ if st.session_state.get("_invite_mode", False) and st.session_state.get("_invite
     st.rerun()
 
 
+# [4.01.01.01] 초대 방문자는 정식 입장 전 프로필 사이드바를 렌더링하지 않는다.
 if not st.session_state.get("_invite_mode", False):
     with st.sidebar:
         st.markdown(f"""
@@ -1774,6 +1776,7 @@ if not st.session_state.get("_invite_mode", False):
     #--------------------------------------------------------
     _dev_enabled = st.secrets.get("DEV_MODE", False)
 
+    # [4.01.02.01] 초대 방문자에게 개발자 사이드바 메뉴를 노출하지 않는다.
     if _dev_enabled and not st.session_state.get("_invite_mode", False):
         with st.sidebar:
             st.divider()
@@ -3661,6 +3664,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 - 고용노동부 「사업체노동력조사」 임금총액 통계
 - 기준데이터: `연령별_임금근로소득_평균값_2024.csv`
     """)
+    # [5.01.01.03] 부동산 적용기준 보고서의 지역별 동적 요약
     elif source_id == "6051500-00":
         _housing_region = st.session_state.get("_invite_region") if st.session_state.get("_invite_mode", False) else None
         if not _housing_region or _housing_region == "지역 선택":
@@ -4194,7 +4198,7 @@ def _master_report_title(source_id):
 
 
 #--------------------------------------------------------
-# [6.06.01.00] 자료 공유 초대 링크 생성 및 복사
+# [6.06.26.00] 자료 공유 초대 링크 생성 및 복사
 #--------------------------------------------------------
 def _render_invite_copy_button(entry, source_key, title, region=None):
     """현재 자료의 공개 진입 URL과 초대 문구를 복사하는 버튼을 표시한다."""
@@ -4978,6 +4982,7 @@ def _show_retirement_report_dialog():
 
     st.markdown('<div class="retirement-connection-rail"></div>', unsafe_allow_html=True)
     st.divider()
+    # [6.04.02.11] 자료보기 창 하단 3버튼 — 닫기·연결·초대
     with st.container(key="retirement-report-connection-cta"):
         _close_col, _connect_col, _invite_col = st.columns([1, 1, 1], gap="small")
         with _close_col:
@@ -6628,6 +6633,7 @@ body:has(.st-key-retirement-connection-platform) .st-key-retirement-connection-s
                     else:
                         st.caption("현재 자료에서 이어지는 추천 자료가 없습니다.")
 
+        # [6.04.02.12] 연결창 하단 3버튼 — 닫기·나침반·초대
         with st.container(key="retirement-connection-close-cta"):
             _close_col, _compass_col, _invite_col = st.columns([1, 1, 1], gap="small")
             with _close_col:
@@ -10242,6 +10248,7 @@ elif selected_page == "우리집 재정곡선":
                 """,
                 unsafe_allow_html=True,
             )
+            # [5.01.01.04] 부동산 적용기준을 독립 팝업 대신 정식 자료보기로 연결
             if st.button(
                 "부동산 적용기준 🧭",
                 key="housing_price_source_guide",
