@@ -4278,7 +4278,7 @@ def _render_invite_copy_button(entry, source_key, title, region=None):
           style="position:absolute;left:0;right:0;bottom:0;height:28px;text-align:center;
           color:#86EFAC;font-size:10px;line-height:1;white-space:nowrap;
           overflow:hidden;text-overflow:clip;padding:0 2px;box-sizing:border-box;
-          transform:translateY(6px);"></div>
+          transform:translateY(3px);"></div>
       </div>
       <script>
       (function () {{
