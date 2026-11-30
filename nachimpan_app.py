@@ -1220,9 +1220,10 @@ if _invite_requested:
         ):
             st.session_state["_invite_error"] = "초대 링크의 자료 정보가 올바르지 않습니다."
         elif _invite_entry == "stats":
-            # 통계 자료실 초대는 통계 탭을 열고, 닫기 버튼은 기본 화면으로 돌아가도록 기준 탭을 지정한다.
+            # 통계 자료실 초대는 통계 탭을 열고, 닫기 시 초대 상태를 종료할 수 있도록 별도 표시한다.
             st.session_state["active_navigation_default"] = "통계"
             st.session_state["_retirement_connection_origin_page"] = "우리집 가계부"
+            st.session_state["_stats_invite_session"] = True
             st.session_state.pop("_retirement_connection_origin_anchor", None)
 elif "_invite_mode" not in st.session_state:
     st.session_state["_invite_mode"] = False
@@ -3082,6 +3083,7 @@ def _return_to_retirement_origin():
     _origin_page = st.session_state.get("_retirement_connection_origin_page")
     if not _origin_page:
         return
+    _finish_stats_invite = st.session_state.get("_stats_invite_session", False)
     st.session_state["active_navigation_default"] = _origin_page
     st.session_state["active_navigation_key"] = "main_navigation"
     st.session_state["_pending_nav"] = _origin_page
@@ -3098,6 +3100,17 @@ def _return_to_retirement_origin():
     st.session_state.pop("_retirement_explorer_source_id", None)
     st.session_state.pop("_retirement_explorer_resource_id", None)
     st.session_state.pop("_retirement_explorer_history", None)
+
+    # 통계 자료실 초대에서 닫기를 누르면 초대 전용 상태를 끝내고 일반 방문자로 전환한다.
+    if _finish_stats_invite:
+        st.session_state["_invite_mode"] = False
+        st.session_state.pop("_stats_invite_session", None)
+        st.session_state.pop("_invite_route_params", None)
+        st.session_state.pop("_invite_cover_pending", None)
+        st.session_state.pop("_invite_region", None)
+        st.session_state.pop("_invite_error", None)
+        st.session_state["_invite_route_applied"] = True
+        st.query_params.clear()
 
 
 def _render_retirement_explorer_report(source_id):
@@ -4252,7 +4265,7 @@ def _render_invite_copy_button(entry, source_key, title, region=None):
     <!doctype html>
     <html>
     <body style="margin:0;padding:0;background:transparent;font-family:Arial,sans-serif;">
-      <div style="position:relative;display:flex;justify-content:center;align-items:center;width:100%;height:88px;">
+      <div style="position:relative;display:flex;justify-content:center;align-items:center;width:100%;height:100px;">
         <button id="nachimpan-invite-copy" type="button"
           style="display:inline-flex;align-items:center;justify-content:center;
           box-sizing:border-box;min-height:2.4rem;border:6px solid #FDD835;
