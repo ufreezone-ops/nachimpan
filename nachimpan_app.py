@@ -5367,11 +5367,17 @@ def _show_retirement_connection_dialog():
             _past_records.append(_history_record)
     _previous_record = None if _initial_connection else _current_record
     # 상단 이전 자료는 현재까지 탐색해 온 자료이므로 탐색 이력 기준으로 읽음 상태를 판정한다.
-    _previous_key = (
-        (_previous_record.get("source_id") or _previous_record.get("resource_id"))
-        if _previous_record else None
+    _previous_keys = (
+        {
+            _key for _key in (
+                _previous_record.get("source_id"),
+                _previous_record.get("resource_id"),
+            )
+            if _key
+        }
+        if _previous_record else set()
     )
-    _previous_is_read = bool(_previous_key and _previous_key in _history_set)
+    _previous_is_read = bool(_previous_keys.intersection(_history_set))
     _next_record = None
     _next_is_read = False
     if _related_rows:
