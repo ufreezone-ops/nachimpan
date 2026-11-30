@@ -4262,7 +4262,7 @@ def _render_invite_copy_button(entry, source_key, title, region=None):
           초대
         </button>
         <div id="nachimpan-invite-status" role="status"
-          style="position:absolute;left:0;right:0;bottom:0;height:24px;text-align:center;
+          style="position:absolute;left:0;right:0;bottom:0;height:28px;text-align:center;
           color:#86EFAC;font-size:11px;line-height:1.2;white-space:normal;
           overflow-wrap:anywhere;padding:0 2px;box-sizing:border-box;"></div>
       </div>
@@ -4320,7 +4320,7 @@ def _render_invite_copy_button(entry, source_key, title, region=None):
     </body>
     </html>
     """.replace("__PAYLOAD__", _payload)
-    st.components.v1.html(_invite_html, height=96, scrolling=False)
+    st.components.v1.html(_invite_html, height=100, scrolling=False)
 
 
 def _master_report_titles(source_ids, separator=" · "):
