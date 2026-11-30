@@ -1220,8 +1220,10 @@ if _invite_requested:
         ):
             st.session_state["_invite_error"] = "초대 링크의 자료 정보가 올바르지 않습니다."
         elif _invite_entry == "stats":
-            # 통계 자료실 초대는 프로필 입력 뒤에도 통계 메뉴를 기본 진입점으로 유지한다.
+            # 통계 자료실 초대는 통계 탭을 열고, 닫기 버튼은 기본 화면으로 돌아가도록 기준 탭을 지정한다.
             st.session_state["active_navigation_default"] = "통계"
+            st.session_state["_retirement_connection_origin_page"] = "우리집 가계부"
+            st.session_state.pop("_retirement_connection_origin_anchor", None)
 elif "_invite_mode" not in st.session_state:
     st.session_state["_invite_mode"] = False
 
@@ -4255,13 +4257,14 @@ def _render_invite_copy_button(entry, source_key, title, region=None):
           style="display:inline-flex;align-items:center;justify-content:center;
           box-sizing:border-box;min-height:2.4rem;border:6px solid #FDD835;
           border-radius:999px;background:#FFFFFF;color:#000000;
-          padding:8.4px 14px;font-size:14.4px;font-weight:850;line-height:1.1;
+          padding:8.4px 14px;font-size:14.4px;font-weight:850;line-height:1.0563;
           white-space:nowrap;cursor:pointer;">
           초대
         </button>
         <div id="nachimpan-invite-status" role="status"
-          style="position:absolute;left:0;right:0;bottom:0;height:20px;text-align:center;
-          color:#244B32;font-size:11px;line-height:1.2;white-space:nowrap;"></div>
+          style="position:absolute;left:0;right:0;bottom:0;height:24px;text-align:center;
+          color:#86EFAC;font-size:11px;line-height:1.2;white-space:normal;
+          overflow-wrap:anywhere;padding:0 2px;box-sizing:border-box;"></div>
       </div>
       <script>
       (function () {{
@@ -4317,7 +4320,7 @@ def _render_invite_copy_button(entry, source_key, title, region=None):
     </body>
     </html>
     """.replace("__PAYLOAD__", _payload)
-    st.components.v1.html(_invite_html, height=88, scrolling=False)
+    st.components.v1.html(_invite_html, height=96, scrolling=False)
 
 
 def _master_report_titles(source_ids, separator=" · "):
@@ -17688,15 +17691,15 @@ st.markdown(
     }
 
     div.st-key-retirement-stats-return-bar [data-testid="stColumn"]:nth-child(1) {
-        grid-column: 4 / 8 !important;
+        grid-column: 4 / 10 !important;
         grid-row: 1 !important;
     }
     div.st-key-retirement-stats-return-bar [data-testid="stColumn"]:nth-child(2) {
-        grid-column: 10 / 14 !important;
+        grid-column: 10 / 16 !important;
         grid-row: 1 !important;
     }
     div.st-key-retirement-stats-return-bar [data-testid="stColumn"]:nth-child(3) {
-        grid-column: 16 / 20 !important;
+        grid-column: 16 / 22 !important;
         grid-row: 1 !important;
     }
     div.st-key-retirement-connection-close-cta [data-testid="stColumn"]:nth-child(1),
