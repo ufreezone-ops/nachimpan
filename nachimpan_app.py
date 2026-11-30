@@ -6250,21 +6250,6 @@ body:has(.st-key-retirement-connection-platform) .st-key-retirement-connection-s
             if st.session_state.get("_retirement_connection_search_executed", False):
                 _search_results = st.session_state.get("_retirement_connection_search_results", [])
                 if _search_results:
-                    # [6.04.01.05] 검색 품질 검증용 임시 복사 영역: Streamlit 코드 블록의 기본 복사 기능을 사용한다.
-                    _search_copy_lines = []
-                    for _copy_index, _copy_result in enumerate(_search_results, start=1):
-                        _copy_id = _copy_result.get("source_id") or _copy_result.get("resource_id") or ""
-                        _copy_evidence = ", ".join(_copy_result.get("matched_terms", []))
-                        _copy_qa = ", ".join(_copy_result.get("qa_ids", []))
-                        _search_copy_lines.append(
-                            f"{_copy_index}. [{_copy_id}] {_copy_result.get('title', '자료')} "
-                            f"| 점수: {_copy_result.get('score', '')} "
-                            f"| 근거: {_copy_result.get('snippet', '')} "
-                            f"| 일치어: {_copy_evidence} | QA: {_copy_qa}"
-                        )
-                    st.caption("검색결과 복사 · 아래 복사 아이콘을 누르면 결과 전체가 복사됩니다.")
-                    st.code("\n".join(_search_copy_lines), language=None)
-
                     # [6.04.01.04] 검색 결과도 자료 마스터의 대륙색·원형 번호·제목 규격을 따른다.
                     for _index, _result in enumerate(_search_results):
                         _result_title = str(_result.get("title", "자료")).strip()
