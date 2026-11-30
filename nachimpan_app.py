@@ -22,6 +22,8 @@ import re
 import ast
 import inspect
 import textwrap
+import time
+from urllib.parse import urlencode, urlsplit, urlunsplit
 from datetime import date
 import streamlit as st
 import pandas as pd
@@ -1143,6 +1145,17 @@ KOREA_REGION_OPTIONS = [
     "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주",
 ]
 
+# [2.01.03.00] 공유 초대 URL의 지역 코드 표준
+_INVITE_REGION_CODE_BY_NAME = {
+    "서울": "11", "부산": "26", "대구": "27", "인천": "28",
+    "광주": "29", "대전": "30", "울산": "31", "세종": "36",
+    "경기": "41", "강원": "42", "충북": "43", "충남": "44",
+    "전북": "45", "전남": "46", "경북": "47", "경남": "48", "제주": "50",
+}
+_INVITE_REGION_NAME_BY_CODE = {
+    _code: _name for _name, _code in _INVITE_REGION_CODE_BY_NAME.items()
+}
+
 
 
 #########################################################
@@ -1164,6 +1177,29 @@ if "answers" not in st.session_state:
     st.session_state.answers = {}
 if "advanced_mode" not in st.session_state:
     st.session_state.advanced_mode = False  # 기본값: 누구나 부담 없는 기본 모드로 시작
+
+# [2.01.03.00] 초대 링크는 개인 이력과 분리된 새 익명 세션으로 시작한다.
+if "_invite_mode" not in st.session_state:
+    _invite_requested = str(st.query_params.get("invite", "")) == "1"
+    st.session_state["_invite_mode"] = _invite_requested
+    if _invite_requested:
+        _invite_entry = str(st.query_params.get("entry", "report")).strip().lower()
+        _invite_source = str(st.query_params.get("source", "")).strip()
+        _invite_region_code = str(st.query_params.get("region", "")).strip()
+        st.session_state["_invite_route_params"] = {
+            "entry": _invite_entry,
+            "source": _invite_source,
+            "region_code": _invite_region_code,
+        }
+        st.session_state["_invite_cover_pending"] = True
+        st.session_state["_invite_route_applied"] = False
+        st.session_state["anonymous_id"] = f"#{random.choice('ABCDE')}-{random.randint(101,999)}"
+        st.session_state["started"] = False
+        if (
+            _invite_entry not in {"report", "connection"}
+            or not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", _invite_source)
+        ):
+            st.session_state["_invite_error"] = "초대 링크의 자료 정보가 올바르지 않습니다."
 
 def getv(key, default=0):
     val = st.session_state.get(key, default)
@@ -1603,172 +1639,192 @@ def call_gemini_text(prompt_text):
 #--------------------------------------------------------
 # 4.01.01 | 사이드바 렌더링 및 대표사례 원클릭 버튼
 #--------------------------------------------------------
-with st.sidebar:
-    st.markdown(f"""
-<div style="background: rgba(30, 41, 59, 0.4); border: 1px solid #334155; border-radius: 10px; padding: 12px 14px; text-align: center; margin: 8px 0 6px 0;">
-<div style="font-size: 11.5px; color: #94a3b8; font-weight: 600; letter-spacing: 0.04em;">익명 진단 고유번호</div>
-<div style="font-size: 20px; font-weight: 750; color: #cbd5e1; letter-spacing: 1px; margin-top: 3px;">{st.session_state.anonymous_id}</div>
-</div>
-""", unsafe_allow_html=True)
-
-    # 고유번호 바로 아래에 일회성 세션 안내 문구 배치
-    st.caption("※ 일회성 안전 세션입니다.")
-    st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
-
-    # 인터뷰어 체험용 2대 대표 사례 버튼 (상단 인터뷰어 영역)
-    st.markdown("<div style='font-size: 13.5px; font-weight: 700; color: #94A3B8; margin-bottom: 6px;'>체험용 대표 사례</div>", unsafe_allow_html=True)
-    c_btn1, c_btn2 = st.columns(2)
-    
-    def apply_case_payload(case_dict, case_id=None):
-        # 1. 보존해야 할 시스템 핵심 키 목록
-        SYSTEM_KEEP_KEYS = {"anonymous_id", "started", "advanced_mode"}
-
-        # 2. 시스템 키를 제외한 세션 내 모든 잔여 위젯/데이터 완벽 초기화 (Flush)
-        #    pills_* 전체, 주거 선택 위젯, 가족 확인 상태, AI 연금/가족 검토 임시 상태도 함께 제거
-        keys_to_clear = [k for k in list(st.session_state.keys()) if k not in SYSTEM_KEEP_KEYS]
-        for k in keys_to_clear:
-            st.session_state.pop(k, None)
-
-        # 3. 새로운 대표 사례 데이터 주입
-        for k, v in case_dict.items():
-            st.session_state[k] = v
-        st.session_state["_representative_case_id"] = case_id
-
-        # 4. Streamlit Pills 및 Selectbox 위젯 키 명시적 강제 바인딩
-        if "gender" in case_dict: st.session_state["pills_gender"] = case_dict["gender"]
-        if "job_form" in case_dict: st.session_state["pills_job_self"] = case_dict["job_form"]
-        if "career_stage" in case_dict: st.session_state["pills_career_stage"] = case_dict["career_stage"]
-        if "job_spouse_form" in case_dict: st.session_state["pills_job_spouse"] = case_dict["job_spouse_form"]
-        if "child_count" in case_dict: st.session_state["child_count_select_direct"] = case_dict["child_count"]
-        if "housing_region" in case_dict:
-            st.session_state["housing_region_select"] = case_dict["housing_region"]
-        # 구버전 저장 사례에는 현재 주거지역이 없을 수 있으므로 기존 지역값을 우선 승계
-        if "residence_region" not in st.session_state:
-            st.session_state["residence_region"] = case_dict.get(
-                "housing_region", "지역 선택"
-            )
-
-        # 가족 계획 데이터가 모두 포함된 사례만 입력 완료 상태로 시작
-        st.session_state["family_info_checked"] = all(
-            key in case_dict for key in ("marriage_plan", "child_plan", "housing_plan")
-        )
-
-        st.session_state["started"] = True
-        st.session_state["answers"] = {}
-        st.session_state["advanced_mode"] = True
-        st.session_state["_pending_nav"] = "우리집 가계부"
-
-    with c_btn1:
-        if st.button("32세 여성", key="btn_case_32", use_container_width=True, help="미혼 / 직장 4년차 / 결혼·출산 준비"):
-            apply_case_payload(INTERVIEWER_CASES["case_32_female"], "case_32_female")
-            st.rerun()
-    with c_btn2:
-        if st.button("45세 여성", key="btn_case_45", use_container_width=True, help="기혼 / 경단 후 재취업 / 자녀 15세"):
-            apply_case_payload(INTERVIEWER_CASES["case_45_female"], "case_45_female")
-            st.rerun()
-
-    st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
-
-    if st.session_state.started:
-        st.markdown("#### 나의 기본 정보")
-        st.markdown(f"**나의 이름/별칭:** {st.session_state.get('person_name','')}")
-        st.markdown(f"**나의 나이:** {st.session_state.get('person_age','')}세")
-        st.markdown(f"**지역:** {st.session_state.get('residence_region', '미입력')}")
-
-        q_self = active_quadrant(st.session_state.get("job_form", ""))
-        q_spouse = active_quadrant(st.session_state.get("job_spouse_form", ""))
-        types_desc = []
-        if q_self: types_desc.append(f"나({q_self})")
-        if q_spouse: types_desc.append(f"배우자({q_spouse})")
-        dual_income_str = " + ".join(types_desc) if types_desc else "아직 미선택"
-        st.markdown(f"**우리집 소득 형태:** {dual_income_str}")
-
-    st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
-    
-    # [사이드바 모드 전환 버튼]
-    is_currently_adv = st.session_state.get("advanced_mode", False)
-    mode_btn_label = "🌿 기본 모드로 전환" if is_currently_adv else "🧭 고급 모드로 전환"
-    if st.button(mode_btn_label, key="sidebar_mode_toggle_btn", use_container_width=True):
-        st.session_state.advanced_mode = not is_currently_adv
-        st.rerun()
-
-    # 모드 전환 버튼 바로 아래로 이동한 '화면 새로고침' 버튼
-    if st.button("↻ 화면 새로고침", key="sidebar_screen_refresh", use_container_width=True):
-        st.rerun()
-
-#--------------------------------------------------------
-# 4.01.02 | 개발용 테스트 메뉴 (사례 저장/불러오기)
-#--------------------------------------------------------
-_dev_enabled = st.secrets.get("DEV_MODE", False)
-
-if _dev_enabled:
-    with st.sidebar:
-        st.divider()
-        st.markdown("### 🧪 개발자 영역")
-
-
-        _cases = get_test_cases()
-        _all_names = list(_cases.keys())
-
-        _search_kw = st.text_input(
-            "🔍 사례 검색 (이름 또는 키워드)",
-            placeholder="예: 여성, 혜림, 30대...",
-            key="dev_search_keyword",
-            label_visibility="visible"
-        ).strip()
-
-        if _search_kw:
-            _filtered_names = [n for n in _all_names if _search_kw.lower() in n.lower()]
-            if not _filtered_names:
-                st.caption("검색 결과가 없습니다.")
-                _filtered_names = _all_names
+if st.session_state.get("_invite_mode", False) and st.session_state.get("_invite_cover_pending", False):
+    _invite_cover_path = Path(__file__).resolve().parent / "cover.png"
+    _cover_left, _cover_center, _cover_right = st.columns([1, 1.8, 1])
+    with _cover_center:
+        if _invite_cover_path.exists():
+            st.image(str(_invite_cover_path), use_container_width=True)
         else:
-            _filtered_names = _all_names
+            st.markdown("## 🧭 나침반")
+        st.caption("공유받은 자료를 준비하고 있습니다.")
+    time.sleep(2)
+    st.session_state["_invite_cover_pending"] = False
+    st.session_state["started"] = True
+    st.rerun()
 
-        _selected_case = st.selectbox(
-            f"불러올 사례 (총 {len(_all_names)}개 중 {len(_filtered_names)}개)",
-            _filtered_names,
-            key="dev_case_selector",
-        )
 
-        if st.button("📂 사례 불러오기", use_container_width=True):
-            _data = dict(_cases[_selected_case])
+if not st.session_state.get("_invite_mode", False):
+    with st.sidebar:
+        st.markdown(f"""
+    <div style="background: rgba(30, 41, 59, 0.4); border: 1px solid #334155; border-radius: 10px; padding: 12px 14px; text-align: center; margin: 8px 0 6px 0;">
+    <div style="font-size: 11.5px; color: #94a3b8; font-weight: 600; letter-spacing: 0.04em;">익명 진단 고유번호</div>
+    <div style="font-size: 20px; font-weight: 750; color: #cbd5e1; letter-spacing: 1px; margin-top: 3px;">{st.session_state.anonymous_id}</div>
+    </div>
+    """, unsafe_allow_html=True)
 
-            # 인터뷰어 대표 사례와 동일한 전체 초기화·위젯 재주입 경로 사용
-            apply_case_payload(_data)
+        # 고유번호 바로 아래에 일회성 세션 안내 문구 배치
+        st.caption("※ 일회성 안전 세션입니다.")
+        st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
+
+        # 인터뷰어 체험용 2대 대표 사례 버튼 (상단 인터뷰어 영역)
+        st.markdown("<div style='font-size: 13.5px; font-weight: 700; color: #94A3B8; margin-bottom: 6px;'>체험용 대표 사례</div>", unsafe_allow_html=True)
+        c_btn1, c_btn2 = st.columns(2)
+        
+        def apply_case_payload(case_dict, case_id=None):
+            # 1. 보존해야 할 시스템 핵심 키 목록
+            SYSTEM_KEEP_KEYS = {
+            "anonymous_id", "started", "advanced_mode",
+            "_invite_mode", "_invite_route_params", "_invite_route_applied",
+            "_invite_region", "_invite_error",
+        }
+
+            # 2. 시스템 키를 제외한 세션 내 모든 잔여 위젯/데이터 완벽 초기화 (Flush)
+            #    pills_* 전체, 주거 선택 위젯, 가족 확인 상태, AI 연금/가족 검토 임시 상태도 함께 제거
+            keys_to_clear = [k for k in list(st.session_state.keys()) if k not in SYSTEM_KEEP_KEYS]
+            for k in keys_to_clear:
+                st.session_state.pop(k, None)
+
+            # 3. 새로운 대표 사례 데이터 주입
+            for k, v in case_dict.items():
+                st.session_state[k] = v
+            st.session_state["_representative_case_id"] = case_id
+
+            # 4. Streamlit Pills 및 Selectbox 위젯 키 명시적 강제 바인딩
+            if "gender" in case_dict: st.session_state["pills_gender"] = case_dict["gender"]
+            if "job_form" in case_dict: st.session_state["pills_job_self"] = case_dict["job_form"]
+            if "career_stage" in case_dict: st.session_state["pills_career_stage"] = case_dict["career_stage"]
+            if "job_spouse_form" in case_dict: st.session_state["pills_job_spouse"] = case_dict["job_spouse_form"]
+            if "child_count" in case_dict: st.session_state["child_count_select_direct"] = case_dict["child_count"]
+            if "housing_region" in case_dict:
+                st.session_state["housing_region_select"] = case_dict["housing_region"]
+            # 구버전 저장 사례에는 현재 주거지역이 없을 수 있으므로 기존 지역값을 우선 승계
+            if "residence_region" not in st.session_state:
+                st.session_state["residence_region"] = case_dict.get(
+                    "housing_region", "지역 선택"
+                )
+
+            # 가족 계획 데이터가 모두 포함된 사례만 입력 완료 상태로 시작
+            st.session_state["family_info_checked"] = all(
+                key in case_dict for key in ("marriage_plan", "child_plan", "housing_plan")
+            )
 
             st.session_state["started"] = True
             st.session_state["answers"] = {}
-            st.session_state["anonymous_id"] = f"#DEV-{random.randint(100, 999)}"
-            st.session_state["active_navigation_default"] = "우리집 가계부"
-            st.session_state["active_navigation_key"] = "main_navigation"
+            st.session_state["advanced_mode"] = True
             st.session_state["_pending_nav"] = "우리집 가계부"
-            st.session_state["_dev_loaded_notice"] = _selected_case
+
+        with c_btn1:
+            if st.button("32세 여성", key="btn_case_32", use_container_width=True, help="미혼 / 직장 4년차 / 결혼·출산 준비"):
+                apply_case_payload(INTERVIEWER_CASES["case_32_female"], "case_32_female")
+                st.rerun()
+        with c_btn2:
+            if st.button("45세 여성", key="btn_case_45", use_container_width=True, help="기혼 / 경단 후 재취업 / 자녀 15세"):
+                apply_case_payload(INTERVIEWER_CASES["case_45_female"], "case_45_female")
+                st.rerun()
+
+        st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
+
+        if st.session_state.started:
+            st.markdown("#### 나의 기본 정보")
+            st.markdown(f"**나의 이름/별칭:** {st.session_state.get('person_name','')}")
+            st.markdown(f"**나의 나이:** {st.session_state.get('person_age','')}세")
+            st.markdown(f"**지역:** {st.session_state.get('residence_region', '미입력')}")
+
+            q_self = active_quadrant(st.session_state.get("job_form", ""))
+            q_spouse = active_quadrant(st.session_state.get("job_spouse_form", ""))
+            types_desc = []
+            if q_self: types_desc.append(f"나({q_self})")
+            if q_spouse: types_desc.append(f"배우자({q_spouse})")
+            dual_income_str = " + ".join(types_desc) if types_desc else "아직 미선택"
+            st.markdown(f"**우리집 소득 형태:** {dual_income_str}")
+
+        st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
+        
+        # [사이드바 모드 전환 버튼]
+        is_currently_adv = st.session_state.get("advanced_mode", False)
+        mode_btn_label = "🌿 기본 모드로 전환" if is_currently_adv else "🧭 고급 모드로 전환"
+        if st.button(mode_btn_label, key="sidebar_mode_toggle_btn", use_container_width=True):
+            st.session_state.advanced_mode = not is_currently_adv
             st.rerun()
 
-        st.divider()
-        st.markdown("#### 💾 현재 사례 저장")
-        _save_name = st.text_input(
-            "저장할 별칭",
-            placeholder="예: 인터뷰 사례 01",
-            key="dev_save_case_name",
-        )
+        # 모드 전환 버튼 바로 아래로 이동한 '화면 새로고침' 버튼
+        if st.button("↻ 화면 새로고침", key="sidebar_screen_refresh", use_container_width=True):
+            st.rerun()
 
-        if st.button(
-            "☁️ Google Sheets에 저장",
-            use_container_width=True,
-            disabled=not st.session_state.get("started", False)
-            or not _save_name.strip(),
-        ):
-            try:
-                save_test_case(_save_name.strip())
-                st.success(f"'{_save_name.strip()}' 사례를 저장했습니다.")
+    #--------------------------------------------------------
+    # 4.01.02 | 개발용 테스트 메뉴 (사례 저장/불러오기)
+    #--------------------------------------------------------
+    _dev_enabled = st.secrets.get("DEV_MODE", False)
+
+    if _dev_enabled:
+        with st.sidebar:
+            st.divider()
+            st.markdown("### 🧪 개발자 영역")
+
+
+            _cases = get_test_cases()
+            _all_names = list(_cases.keys())
+
+            _search_kw = st.text_input(
+                "🔍 사례 검색 (이름 또는 키워드)",
+                placeholder="예: 여성, 혜림, 30대...",
+                key="dev_search_keyword",
+                label_visibility="visible"
+            ).strip()
+
+            if _search_kw:
+                _filtered_names = [n for n in _all_names if _search_kw.lower() in n.lower()]
+                if not _filtered_names:
+                    st.caption("검색 결과가 없습니다.")
+                    _filtered_names = _all_names
+            else:
+                _filtered_names = _all_names
+
+            _selected_case = st.selectbox(
+                f"불러올 사례 (총 {len(_all_names)}개 중 {len(_filtered_names)}개)",
+                _filtered_names,
+                key="dev_case_selector",
+            )
+
+            if st.button("📂 사례 불러오기", use_container_width=True):
+                _data = dict(_cases[_selected_case])
+
+                # 인터뷰어 대표 사례와 동일한 전체 초기화·위젯 재주입 경로 사용
+                apply_case_payload(_data)
+
+                st.session_state["started"] = True
+                st.session_state["answers"] = {}
+                st.session_state["anonymous_id"] = f"#DEV-{random.randint(100, 999)}"
+                st.session_state["active_navigation_default"] = "우리집 가계부"
+                st.session_state["active_navigation_key"] = "main_navigation"
+                st.session_state["_pending_nav"] = "우리집 가계부"
+                st.session_state["_dev_loaded_notice"] = _selected_case
                 st.rerun()
-            except Exception as e:
-                st.error(
-                    "저장에 실패했습니다. Google Sheets 연결과 "
-                    f"권한을 확인해 주세요. ({type(e).__name__}: {e})"
-                )
+
+            st.divider()
+            st.markdown("#### 💾 현재 사례 저장")
+            _save_name = st.text_input(
+                "저장할 별칭",
+                placeholder="예: 인터뷰 사례 01",
+                key="dev_save_case_name",
+            )
+
+            if st.button(
+                "☁️ Google Sheets에 저장",
+                use_container_width=True,
+                disabled=not st.session_state.get("started", False)
+                or not _save_name.strip(),
+            ):
+                try:
+                    save_test_case(_save_name.strip())
+                    st.success(f"'{_save_name.strip()}' 사례를 저장했습니다.")
+                    st.rerun()
+                except Exception as e:
+                    st.error(
+                        "저장에 실패했습니다. Google Sheets 연결과 "
+                        f"권한을 확인해 주세요. ({type(e).__name__}: {e})"
+                    )
 
 
 ########################################################## 4.02 | 첫 진입 표지 및 인라인 시작 바##########################################################--------------------------------------------------------
@@ -1787,6 +1843,8 @@ for c_name in possible_covers:
         break
 
 if not st.session_state.started:
+    if st.session_state.get("_invite_error"):
+        st.warning(st.session_state["_invite_error"])
     col_left, col_center, col_right = st.columns([1, 1.8, 1])
     
     with col_center:
@@ -1842,6 +1900,13 @@ if not st.session_state.started:
                     st.session_state.person_age = int(age)
                     st.session_state.residence_region = residence_region
                     st.session_state.started = True
+                    if st.session_state.get("_invite_mode", False):
+                        st.session_state["_invite_mode"] = False
+                        st.session_state.pop("_invite_route_params", None)
+                        st.session_state.pop("_invite_region", None)
+                        st.session_state.pop("_invite_error", None)
+                        st.session_state["_invite_route_applied"] = True
+                        st.query_params.clear()
                     st.rerun()
             
     st.stop()
@@ -2951,7 +3016,11 @@ def _restore_source_return():
         return
 
     if _return_context["anchor"] == "housing-dialog-return-anchor":
-        st.session_state["_housing_price_dialog_open"] = True
+        st.session_state["_retirement_explorer_open"] = True
+        st.session_state["_retirement_entry_open"] = False
+        st.session_state["_retirement_connection_open"] = False
+        st.session_state["_retirement_explorer_source_id"] = "6051500-00"
+        st.session_state["_retirement_explorer_history"] = ["6051500-00"]
     else:
         st.session_state["_source_restore_anchor"] = _return_context["anchor"]
 
@@ -3576,6 +3645,35 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 - 기준데이터: `연령별_임금근로소득_평균값_2024.csv`
     """)
     elif source_id == "6051500-00":
+        _housing_region = st.session_state.get("_invite_region") if st.session_state.get("_invite_mode", False) else None
+        if not _housing_region or _housing_region == "지역 선택":
+            _housing_region = st.session_state.get("housing_region") or st.session_state.get("residence_region")
+        if _housing_region in HOUSING_PRICE_DATA:
+            _housing_stats = HOUSING_PRICE_DATA[_housing_region]
+            _house_median_eok = _housing_stats[1] / 100000
+            _apt_median_eok = _housing_stats[3] / 100000
+            _is_representative = st.session_state.get("_representative_case_id") in {"case_32_female", "case_45_female"}
+            if _is_representative:
+                _applied_price_eok, _loan_eok, _own_funds_eok, _applied_ltv = 4.0, 1.4, 2.6, 35.0
+            else:
+                _applied_price_eok = _apt_median_eok
+                _applied_ltv = REGIONAL_LTV1.get(_housing_region, 34.3)
+                _loan_eok = _applied_price_eok * _applied_ltv / 100
+                _own_funds_eok = _applied_price_eok - _loan_eok
+            st.markdown(f"### {_housing_region} 지역의 부동산 적용 기준")
+            st.markdown(
+                f"- 주택종합 중위가격: {_house_median_eok:.2f}억 원\\n"
+                f"- 아파트 중위가격: {_apt_median_eok:.2f}억 원\\n"
+                f"- 적용 주택가격: {_applied_price_eok:.2f}억 원\\n"
+                f"- 대출 기준: {_loan_eok:.2f}억 원 (LTV {_applied_ltv:.1f}%)\\n"
+                f"- 자기자금: {_own_funds_eok:.2f}억 원"
+            )
+            if _is_representative:
+                st.caption("※ 대표사례는 지역 통계와 별도로 주택가격 4억 원, 대출 1.4억 원을 가정합니다.")
+            else:
+                st.caption("※ 실제 주택가격·대출 가능액은 개별 주택과 금융기관 심사 조건에 따라 달라집니다.")
+        else:
+            st.info("초대 링크에 지역이 지정되지 않았습니다. 아래 지역별 기준표에서 비교할 수 있습니다.")
         st.markdown(_HOUSING_METHOD_REPORT_MD)
     elif source_id == "6050900-00":
         st.markdown("""
@@ -4074,6 +4172,102 @@ def _master_report_title(source_id):
     _by_source, _ = _nachimpan_master_report_maps()
     _record = _by_source.get(str(source_id or "").strip())
     return _record.get("title", "") if _record else ""
+
+
+#--------------------------------------------------------
+# 6.06.01.00 | 자료 공유 초대 링크 생성 및 복사
+#--------------------------------------------------------
+def _render_invite_copy_button(entry, source_key, title, region=None):
+    """현재 자료의 공개 진입 URL과 초대 문구를 복사하는 버튼을 표시한다."""
+    _source_key = str(source_key or "").strip()
+    if not _source_key:
+        st.caption("공유할 자료를 확인할 수 없습니다.")
+        return
+
+    _query = {
+        "invite": "1",
+        "entry": entry if entry in {"report", "connection"} else "report",
+        "source": _source_key,
+    }
+    _region_code = _INVITE_REGION_CODE_BY_NAME.get(str(region or "").strip())
+    if _source_key == "6051500-00" and _region_code:
+        _query["region"] = _region_code
+
+    try:
+        _current_url = str(st.context.url)
+        _parsed_url = urlsplit(_current_url)
+        if not _parsed_url.scheme or not _parsed_url.netloc:
+            raise ValueError("앱의 공개 주소를 확인할 수 없습니다.")
+    except Exception:
+        st.warning("현재 앱 주소를 확인할 수 없어 초대 링크를 만들지 못했습니다.")
+        return
+
+    _invite_url = urlunsplit((
+        _parsed_url.scheme,
+        _parsed_url.netloc,
+        _parsed_url.path,
+        urlencode(_query),
+        "",
+    ))
+    _invite_message = (
+        f"'{str(title or '나침반 자료')}' 자료를 공유합니다.\\n"
+        f"자세한 내용은 링크를 클릭해보세요.\\n{_invite_url}"
+    )
+    _payload = json.dumps(_invite_message, ensure_ascii=False).replace("</", "<\\/")
+    _invite_html = f"""
+    <!doctype html>
+    <html>
+    <body style="margin:0;padding:0;background:transparent;font-family:Arial,sans-serif;">
+      <div style="display:flex;justify-content:center;align-items:center;width:100%;height:44px;">
+        <button id="nachimpan-invite-copy" type="button"
+          style="display:inline-flex;align-items:center;justify-content:center;
+          border:6px solid #FEE500;border-radius:7px;background:#FFFFFF;color:#111111;
+          padding:5.6px;font-size:14.4px;font-weight:600;line-height:1.1;
+          white-space:nowrap;cursor:pointer;">
+          초대
+        </button>
+      </div>
+      <div id="nachimpan-invite-status" role="status"
+        style="position:absolute;left:0;right:0;top:0;text-align:center;
+        color:#244B32;font-size:11px;line-height:1.2;pointer-events:none;"></div>
+      <script>
+      (function () {{
+        const button = document.getElementById("nachimpan-invite-copy");
+        const status = document.getElementById("nachimpan-invite-status");
+        const payload = __PAYLOAD__;
+        button.addEventListener("click", async function () {{
+          let copied = false;
+          try {{
+            const clipboard = (window.parent && window.parent.navigator && window.parent.navigator.clipboard)
+              ? window.parent.navigator.clipboard : navigator.clipboard;
+            await clipboard.writeText(payload);
+            copied = true;
+          }} catch (error) {{
+            try {{
+              const targetDocument = window.parent.document;
+              const textarea = targetDocument.createElement("textarea");
+              textarea.value = payload;
+              textarea.style.position = "fixed";
+              textarea.style.opacity = "0";
+              targetDocument.body.appendChild(textarea);
+              textarea.focus();
+              textarea.select();
+              copied = targetDocument.execCommand("copy");
+              textarea.remove();
+            }} catch (fallbackError) {{
+              copied = false;
+            }}
+          }}
+          status.textContent = copied
+            ? "초대 링크가 복사되었습니다."
+            : "브라우저의 복사 권한을 확인해 주세요.";
+        }});
+      }})();
+      </script>
+    </body>
+    </html>
+    """.replace("__PAYLOAD__", _payload)
+    st.components.v1.html(_invite_html, height=48, scrolling=False)
 
 
 def _master_report_titles(source_ids, separator=" · "):
@@ -4748,7 +4942,27 @@ def _show_retirement_report_dialog():
     st.markdown('<div class="retirement-connection-rail"></div>', unsafe_allow_html=True)
     st.divider()
     with st.container(key="retirement-report-connection-cta"):
-        _connect_col, _close_col = st.columns([1, 1], gap="small")
+        _close_col, _connect_col, _invite_col = st.columns([1, 1, 1], gap="small")
+        with _close_col:
+            if st.button("닫기", key="retirement_report_dialog_close", type="secondary"):
+                if st.session_state.get("_invite_mode", False):
+                    st.session_state["_retirement_explorer_open"] = False
+                    st.session_state["_retirement_entry_open"] = False
+                    st.session_state["_retirement_connection_open"] = False
+                    st.session_state.pop("_retirement_explorer_source_id", None)
+                    st.session_state.pop("_retirement_explorer_resource_id", None)
+                    st.session_state.pop("_retirement_explorer_history", None)
+                    st.session_state["started"] = False
+                elif st.session_state.get("_retirement_connection_origin_page"):
+                    _return_to_retirement_origin()
+                else:
+                    st.session_state["_retirement_explorer_open"] = False
+                    st.session_state["_retirement_entry_open"] = False
+                    st.session_state["_retirement_connection_open"] = False
+                    st.session_state.pop("_retirement_explorer_source_id", None)
+                    st.session_state.pop("_retirement_explorer_resource_id", None)
+                    st.session_state.pop("_retirement_explorer_history", None)
+                st.rerun()
         with _connect_col:
             if st.button("연결", key="retirement_report_open_connection", type="secondary"):
                 st.session_state["_retirement_connection_open"] = True
@@ -4759,18 +4973,14 @@ def _show_retirement_report_dialog():
                     ".st-key-retirement-report-connection-cta button",
                 )
                 st.rerun()
-        with _close_col:
-            if st.button("닫기", key="retirement_report_dialog_close", type="secondary"):
-                if st.session_state.get("_retirement_connection_origin_page"):
-                    _return_to_retirement_origin()
-                else:
-                    st.session_state["_retirement_explorer_open"] = False
-                    st.session_state["_retirement_entry_open"] = False
-                    st.session_state["_retirement_connection_open"] = False
-                    st.session_state.pop("_retirement_explorer_source_id", None)
-                    st.session_state.pop("_retirement_explorer_resource_id", None)
-                    st.session_state.pop("_retirement_explorer_history", None)
-                st.rerun()
+        with _invite_col:
+            _invite_key = _record.get("source_id") or _record.get("resource_id")
+            _invite_region = (
+                st.session_state.get("_invite_region")
+                or st.session_state.get("housing_region")
+                or st.session_state.get("residence_region")
+            ) if _record.get("source_id") == "6051500-00" else None
+            _render_invite_copy_button("report", _invite_key, _record.get("title", "자료"), _invite_region)
 
 
 #--------------------------------------------------------
@@ -6379,18 +6589,28 @@ body:has(.st-key-retirement-connection-platform) .st-key-retirement-connection-s
                         st.caption("현재 자료에서 이어지는 추천 자료가 없습니다.")
 
         with st.container(key="retirement-connection-close-cta"):
-            _close_col, _stats_col = st.columns([1, 1], gap="small")
+            _close_col, _compass_col, _invite_col = st.columns([1, 1, 1], gap="small")
             with _close_col:
                 if st.button("닫기", key="retirement_connection_end"):
-                    st.session_state["_retirement_explorer_open"] = False
-                    st.session_state["_retirement_entry_open"] = False
-                    st.session_state["_retirement_connection_open"] = False
-                    st.session_state.pop("_retirement_explorer_source_id", None)
-                    st.session_state.pop("_retirement_explorer_resource_id", None)
-                    st.session_state.pop("_retirement_explorer_history", None)
-                    st.session_state.pop("_retirement_connection_origin_page", None)
+                    if st.session_state.get("_invite_mode", False):
+                        st.session_state["_retirement_explorer_open"] = False
+                        st.session_state["_retirement_entry_open"] = False
+                        st.session_state["_retirement_connection_open"] = False
+                        st.session_state.pop("_retirement_explorer_source_id", None)
+                        st.session_state.pop("_retirement_explorer_resource_id", None)
+                        st.session_state.pop("_retirement_explorer_history", None)
+                        st.session_state.pop("_retirement_connection_origin_page", None)
+                        st.session_state["started"] = False
+                    else:
+                        st.session_state["_retirement_explorer_open"] = False
+                        st.session_state["_retirement_entry_open"] = False
+                        st.session_state["_retirement_connection_open"] = False
+                        st.session_state.pop("_retirement_explorer_source_id", None)
+                        st.session_state.pop("_retirement_explorer_resource_id", None)
+                        st.session_state.pop("_retirement_explorer_history", None)
+                        st.session_state.pop("_retirement_connection_origin_page", None)
                     st.rerun()
-            with _stats_col:
+            with _compass_col:
                 if st.button(
                     "🧭",
                     key="retirement_connection_open_stats",
@@ -6404,6 +6624,23 @@ body:has(.st-key-retirement-connection-platform) .st-key-retirement-connection-s
                     st.session_state["_retirement_connection_open"] = False
                     # 보고서 선택과 읽은 이력은 통계 화면을 다녀온 뒤 연결창 복귀에 사용하므로 삭제하지 않는다.
                     st.rerun()
+            with _invite_col:
+                _invite_record = _current_record
+                _invite_key = _current_key
+                if not _invite_key and _entry_source_ids:
+                    _invite_key = _entry_source_ids[0]
+                    _invite_record = _by_source.get(_invite_key) or _by_resource.get(_invite_key)
+                _invite_region = (
+                    st.session_state.get("_invite_region")
+                    or st.session_state.get("housing_region")
+                    or st.session_state.get("residence_region")
+                ) if (_invite_record or {}).get("source_id") == "6051500-00" else None
+                _render_invite_copy_button(
+                    "connection",
+                    _invite_key,
+                    (_invite_record or {}).get("title", "연결 자료"),
+                    _invite_region,
+                )
 
 
 HOUSING_PRICE_SOURCE = {
@@ -6492,111 +6729,6 @@ _HOUSING_METHOD_REPORT_MD = """
 - 한국부동산원 R-ONE 「전국주택가격동향조사」, 2025년 12월. [통계정보](https://www.reb.or.kr/reb/cm/cntnts/cntntsView.do?cntntsId=1033&mi=10333&statId=S234820263)
 - 국토교통부 「2024년도 주거실태조사 결과」. [보도자료](https://www.molit.go.kr/USR/NEWS/dtl.jsp?id=95091415&lcmspage=2)
 """ 
-
-
-@st.dialog("🏠 부동산 적용 기준", width="large", dismissible=False)
-def _show_housing_price_stats_dialog():
-    st.markdown(
-        """
-        <style>
-        div[data-testid="stDialog"] [data-testid="stDialogHeader"] h2 {
-            width: 100%;
-            text-align: left !important;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    _case_housing_region = st.session_state.get("housing_region")
-    if not _case_housing_region or _case_housing_region == "지역 선택":
-        _case_housing_region = st.session_state.get("residence_region", "지역 선택")
-    if _case_housing_region not in HOUSING_PRICE_DATA:
-        st.info("선택한 지역의 주택가격 통계를 찾을 수 없습니다.")
-        with st.container(key="housing-price-dialog-actions"):
-            _missing_spacer, _missing_close_col = st.columns([1, 1])
-            with _missing_close_col:
-                if st.button("닫기", key="close_housing_price_method_dialog", type="secondary"):
-                    st.session_state["_housing_price_dialog_open"] = False
-                    st.session_state["_housing_dialog_view"] = "summary"
-                    st.rerun()
-        return
-
-    _case_housing_stats = HOUSING_PRICE_DATA[_case_housing_region]
-    _case_house_median_eok = _case_housing_stats[1] / 100000
-    _case_apt_median_eok = _case_housing_stats[3] / 100000
-    _case_is_representative = st.session_state.get("_representative_case_id") in {
-        "case_32_female", "case_45_female"
-    }
-
-    if st.session_state.get("_housing_dialog_view", "summary") == "method":
-        st.markdown(_HOUSING_METHOD_REPORT_MD)
-        if st.button("← 부동산 적용 기준으로 돌아가기", key="housing_method_back"):
-            st.session_state["_housing_dialog_view"] = "summary"
-            st.rerun()
-        with st.container(key="housing-price-dialog-actions"):
-            _method_close_col, _method_spacer = st.columns([1, 1])
-            with _method_close_col:
-                if st.button("닫기", key="close_housing_price_method_dialog", type="secondary"):
-                    st.session_state["_housing_price_dialog_open"] = False
-                    st.session_state["_housing_dialog_view"] = "summary"
-                    st.rerun()
-        return
-
-    if _case_is_representative:
-        st.markdown("**기본사례 예시**")
-        st.markdown(
-            "- 주택가격 4.0억 원\n"
-            "- 대출금 1.4억 원 (LTV 35%)\n"
-            "- 자기자금 2.6억 원 (65%)"
-        )
-        st.caption("※ 재정곡선을 계산하기 위해 설정한 가정값입니다.")
-        st.divider()
-
-    st.markdown(f"**{_case_housing_region} 지역의 주택가격 통계 중위값**")
-    st.markdown(
-        f"- {_case_house_median_eok:.2f}억 원 (주택)\n"
-        f"- {_case_apt_median_eok:.2f}억 원 (아파트)"
-    )
-    st.caption("※ 한국부동산원 전국주택가격동향조사 · 2025년 12월 기준")
-    st.caption(
-        "지역 간 가격 수준을 비교하기 위한 통계값이며, "
-        "개별 주택의 실제 매매가격이나 미래 가격을 뜻하지 않습니다."
-    )
-    st.markdown(
-        "[한국부동산원 R-ONE 통계정보]"
-        "(https://www.reb.or.kr/reb/cm/cntnts/cntntsView.do?cntntsId=1033&mi=10333&statId=S234820263)"
-    )
-    if st.button(
-        "🧭 출처 및 산정방법 자세히 보기",
-        key="source_housing_price_stats",
-        use_container_width=False,
-    ):
-        st.session_state["_housing_dialog_view"] = "method"
-        st.rerun()
-
-    st.markdown('<div class="retirement-connection-rail"></div>', unsafe_allow_html=True)
-    with st.container(key="housing-price-dialog-actions"):
-        _connect_col, _close_col = st.columns(2)
-        with _connect_col:
-            if st.button("연결", key="housing_price_open_connection", type="secondary"):
-                st.session_state["_housing_price_dialog_open"] = False
-                st.session_state["_housing_dialog_view"] = "summary"
-                st.session_state["_retirement_explorer_open"] = True
-                st.session_state["_retirement_entry_open"] = False
-                st.session_state["_retirement_connection_open"] = True
-                st.session_state["_retirement_connection_origin_page"] = selected_page
-                st.session_state["_retirement_connection_origin_anchor"] = ".st-key-housing-price-title-row button"
-                st.session_state["_retirement_connection_entry_source_ids"] = ["6051500-00"]
-                st.session_state.pop("_retirement_explorer_source_id", None)
-                st.session_state.pop("_retirement_explorer_resource_id", None)
-                st.session_state.pop("_retirement_explorer_history", None)
-                st.rerun()
-        with _close_col:
-            if st.button("닫기", key="close_housing_price_stats_dialog", type="secondary"):
-                st.session_state["_housing_price_dialog_open"] = False
-                st.session_state["_housing_dialog_view"] = "summary"
-                st.rerun()
 
 
 @st.dialog("통계 비교선", width="large")
@@ -10074,10 +10206,15 @@ elif selected_page == "우리집 재정곡선":
                 help="부동산 적용 기준과 지역별 주택가격 통계 보기",
                 type="tertiary",
             ):
-                st.session_state["_housing_dialog_view"] = "summary"
-                st.session_state["_housing_price_dialog_open"] = True
-
-            # 팝업 호출은 페이지 레이아웃 컨텍스트 밖의 최상위 영역에서 처리한다.
+                st.session_state["_retirement_explorer_open"] = True
+                st.session_state["_retirement_entry_open"] = False
+                st.session_state["_retirement_connection_open"] = False
+                st.session_state["_retirement_explorer_source_id"] = "6051500-00"
+                st.session_state.pop("_retirement_explorer_resource_id", None)
+                st.session_state["_retirement_explorer_history"] = ["6051500-00"]
+                st.session_state["_retirement_connection_origin_page"] = selected_page
+                st.session_state["_retirement_connection_origin_anchor"] = ".st-key-housing_price_source_guide button"
+                st.rerun()
 
 
         # 고급 모드 하단 이동 버튼 — 중앙의 작은 버튼
@@ -12078,6 +12215,49 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 
 
 #--------------------------------------------------------
+# 5.01.01.04 | 초대 URL의 자료·연결창 진입 상태 구성
+#--------------------------------------------------------
+if (
+    st.session_state.get("_invite_mode", False)
+    and not st.session_state.get("_invite_route_applied", False)
+):
+    _invite_params = st.session_state.get("_invite_route_params", {})
+    _invite_entry = _invite_params.get("entry", "report")
+    _invite_source = _invite_params.get("source", "")
+    _invite_by_source, _invite_by_resource, _invite_by_legacy = _nachimpan_master_resource_maps()
+    _invite_record = (
+        _invite_by_source.get(_invite_source)
+        or _invite_by_resource.get(_invite_source)
+        or _invite_by_legacy.get(_invite_source)
+    )
+    if _invite_record and _invite_entry in {"report", "connection"}:
+        _invite_source_id = _invite_record.get("source_id", "")
+        _invite_resource_id = _invite_record.get("resource_id", "")
+        _invite_history_key = _invite_source_id or _invite_resource_id
+        if _invite_source_id:
+            st.session_state["_retirement_explorer_source_id"] = _invite_source_id
+            st.session_state.pop("_retirement_explorer_resource_id", None)
+        else:
+            st.session_state["_retirement_explorer_resource_id"] = _invite_resource_id
+            st.session_state.pop("_retirement_explorer_source_id", None)
+        st.session_state["_retirement_explorer_history"] = [_invite_history_key] if _invite_history_key else []
+        st.session_state["_retirement_explorer_open"] = True
+        st.session_state["_retirement_entry_open"] = False
+        st.session_state["_retirement_connection_open"] = _invite_entry == "connection"
+        _invite_region = _INVITE_REGION_NAME_BY_CODE.get(_invite_params.get("region_code", ""))
+        if _invite_source_id == "6051500-00" and _invite_region:
+            st.session_state["_invite_region"] = _invite_region
+        else:
+            st.session_state.pop("_invite_region", None)
+    else:
+        st.session_state["_invite_error"] = "초대 링크에서 요청한 자료를 찾을 수 없습니다."
+        st.session_state["started"] = False
+        st.session_state["_invite_route_applied"] = True
+        st.rerun()
+    st.session_state["_invite_route_applied"] = True
+
+
+#--------------------------------------------------------
 # 은퇴 후 생활비 관련 보고서 팝업
 #--------------------------------------------------------
 if st.session_state.get("_retirement_explorer_open", False):
@@ -12089,12 +12269,8 @@ if st.session_state.get("_retirement_explorer_open", False):
         _show_retirement_report_dialog()
 
 #--------------------------------------------------------
-# 5.01.02 | 부동산 적용 기준 팝업 — 최상위 레이아웃에서 호출
+# 5.01.02 | 부동산 적용 기준은 정식 자료보기 대화상자로 통합
 #--------------------------------------------------------
-# st.dialog는 탭/컬럼/컨테이너 내부가 아닌 최상위 스크립트 영역에서 호출한다.
-if st.session_state.get("_housing_price_dialog_open", False):
-    _show_housing_price_stats_dialog()
-
 
 #--------------------------------------------------------
 # 5.01.03 | 출처 복귀 — 원래 화면 위치 복원
@@ -17399,8 +17575,7 @@ st.markdown(
         }
     }
 
-    /* [6.04.02.09] 2버튼 배치: 각 버튼 중심을 화면 폭의 1/3·2/3에 고정 */
-    /* Streamlit 열 수를 :has()로 추정하지 않는다. 두 버튼의 위치를 6등분 Grid 좌표로 직접 지정한다. */
+    /* [6.04.02.09] 2버튼 통계 복귀 영역과 [6.04.02.10] 3버튼 자료보기·연결창 배치 */
     div.st-key-retirement-stats-return-bar,
     div.st-key-retirement-connection-close-cta,
     div.st-key-retirement-report-connection-cta {
@@ -17409,9 +17584,7 @@ st.markdown(
         max-width: 100% !important;
     }
 
-    div.st-key-retirement-stats-return-bar [data-testid="stHorizontalBlock"],
-    div.st-key-retirement-connection-close-cta [data-testid="stHorizontalBlock"],
-    div.st-key-retirement-report-connection-cta [data-testid="stHorizontalBlock"] {
+    div.st-key-retirement-stats-return-bar [data-testid="stHorizontalBlock"] {
         display: grid !important;
         grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
         grid-auto-flow: row !important;
@@ -17421,24 +17594,47 @@ st.markdown(
         max-width: 100% !important;
         margin: 0 !important;
     }
+    div.st-key-retirement-connection-close-cta [data-testid="stHorizontalBlock"],
+    div.st-key-retirement-report-connection-cta [data-testid="stHorizontalBlock"] {
+        display: grid !important;
+        grid-template-columns: repeat(24, minmax(0, 1fr)) !important;
+        grid-auto-flow: row !important;
+        align-items: center !important;
+        gap: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+    }
 
-    div.st-key-retirement-stats-return-bar [data-testid="stColumn"]:nth-child(1),
-    div.st-key-retirement-connection-close-cta [data-testid="stColumn"]:nth-child(1),
-    div.st-key-retirement-report-connection-cta [data-testid="stColumn"]:nth-child(1) {
+    div.st-key-retirement-stats-return-bar [data-testid="stColumn"]:nth-child(1) {
         grid-column: 2 / 4 !important;
         grid-row: 1 !important;
     }
-    div.st-key-retirement-stats-return-bar [data-testid="stColumn"]:nth-child(2),
-    div.st-key-retirement-connection-close-cta [data-testid="stColumn"]:nth-child(2),
-    div.st-key-retirement-report-connection-cta [data-testid="stColumn"]:nth-child(2) {
+    div.st-key-retirement-stats-return-bar [data-testid="stColumn"]:nth-child(2) {
         grid-column: 4 / 6 !important;
         grid-row: 1 !important;
     }
+    div.st-key-retirement-connection-close-cta [data-testid="stColumn"]:nth-child(1),
+    div.st-key-retirement-report-connection-cta [data-testid="stColumn"]:nth-child(1) {
+        grid-column: 5 / 9 !important;
+        grid-row: 1 !important;
+    }
+    div.st-key-retirement-connection-close-cta [data-testid="stColumn"]:nth-child(2),
+    div.st-key-retirement-report-connection-cta [data-testid="stColumn"]:nth-child(2) {
+        grid-column: 11 / 15 !important;
+        grid-row: 1 !important;
+    }
+    div.st-key-retirement-connection-close-cta [data-testid="stColumn"]:nth-child(3),
+    div.st-key-retirement-report-connection-cta [data-testid="stColumn"]:nth-child(3) {
+        grid-column: 17 / 21 !important;
+        grid-row: 1 !important;
+    }
 
-    /* 실제 화면에 추가 열이 렌더링되더라도 두 버튼 배치를 밀어내지 않게 한다. */
-    div.st-key-retirement-stats-return-bar [data-testid="stColumn"]:nth-child(n+3),
-    div.st-key-retirement-connection-close-cta [data-testid="stColumn"]:nth-child(n+3),
-    div.st-key-retirement-report-connection-cta [data-testid="stColumn"]:nth-child(n+3) {
+    div.st-key-retirement-stats-return-bar [data-testid="stColumn"]:nth-child(n+3) {
+        display: none !important;
+    }
+    div.st-key-retirement-connection-close-cta [data-testid="stColumn"]:nth-child(n+4),
+    div.st-key-retirement-report-connection-cta [data-testid="stColumn"]:nth-child(n+4) {
         display: none !important;
     }
 
