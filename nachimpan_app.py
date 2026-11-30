@@ -6263,7 +6263,7 @@ body:has(.st-key-retirement-connection-platform) .st-key-retirement-connection-s
                             f"| 일치어: {_copy_evidence} | QA: {_copy_qa}"
                         )
                     st.caption("검색결과 복사 · 아래 복사 아이콘을 누르면 결과 전체가 복사됩니다.")
-                    st.code("\\n".join(_search_copy_lines), language=None)
+                    st.code("\n".join(_search_copy_lines), language=None)
 
                     # [6.04.01.04] 검색 결과도 자료 마스터의 대륙색·원형 번호·제목 규격을 따른다.
                     for _index, _result in enumerate(_search_results):
