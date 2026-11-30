@@ -4276,8 +4276,8 @@ def _render_invite_copy_button(entry, source_key, title, region=None):
         </button>
         <div id="nachimpan-invite-status" role="status"
           style="position:absolute;left:0;right:0;bottom:0;height:28px;text-align:center;
-          color:#86EFAC;font-size:11px;line-height:1.2;white-space:normal;
-          overflow-wrap:anywhere;padding:0 2px;box-sizing:border-box;"></div>
+          color:#86EFAC;font-size:10px;line-height:1;white-space:nowrap;
+          overflow:hidden;text-overflow:clip;padding:0 2px;box-sizing:border-box;"></div>
       </div>
       <script>
       (function () {{
@@ -4325,8 +4325,8 @@ def _render_invite_copy_button(entry, source_key, title, region=None):
             }}
           }}
           status.textContent = copied
-            ? "초대 링크가 복사되었습니다."
-            : "브라우저의 복사 권한을 확인해 주세요.";
+            ? "링크 복사 완료"
+            : "복사 권한을 확인해 주세요.";
         }});
       }})();
       </script>
