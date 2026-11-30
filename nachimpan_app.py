@@ -10736,8 +10736,9 @@ elif selected_page == "통계":
             with _stats_invite_col:
                 _stats_invite_source_key = (
                     _active_source_id
-                    or st.session_state.get("_retirement_explorer_source_id")
-                )
+                    if _active_source_id in _source_by_id
+                    else None
+                ) or st.session_state.get("_retirement_explorer_source_id")
                 _stats_invite_region = None
                 if _stats_invite_source_key == "6051500-00":
                     _stats_invite_region = (
