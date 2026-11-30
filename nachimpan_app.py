@@ -5366,6 +5366,12 @@ def _show_retirement_connection_dialog():
         if _history_record:
             _past_records.append(_history_record)
     _previous_record = None if _initial_connection else _current_record
+    # 상단 이전 자료는 현재까지 탐색해 온 자료이므로 탐색 이력 기준으로 읽음 상태를 판정한다.
+    _previous_key = (
+        (_previous_record.get("source_id") or _previous_record.get("resource_id"))
+        if _previous_record else None
+    )
+    _previous_is_read = bool(_previous_key and _previous_key in _history_set)
     _next_record = None
     _next_is_read = False
     if _related_rows:
@@ -6129,9 +6135,17 @@ body:has(.st-key-retirement-connection-platform) .st-key-retirement-connection-s
         st.markdown(
             (
                 f"<style>"
-                f".st-key-retirement-top-previous-clickable {{ --report-number:'{_previous_number}'; --report-color:{_previous_color}; --report-title-color:#FFFFFF; --report-card-bg:{_connection_panel_color}; }}"
+                f".st-key-retirement-top-previous-clickable {{ --report-number:'{_previous_number}'; --report-color:{_previous_color}; --report-title-color:{'#D8B4FE' if _previous_is_read else '#FFFFFF'}; --report-card-bg:{_connection_panel_color}; }}"
                 f".st-key-retirement-top-next-clickable {{ --report-number:'{_next_number}'; --report-color:{_next_color}; --report-title-color:#FFFFFF; --report-card-bg:{_connection_panel_color}; }}"
                 + (".st-key-retirement-top-previous-clickable [data-testid='stButton'] button::before { display:none !important; }" if not _previous_record else "")
+                + (
+                    ".st-key-retirement-connection-platform .st-key-retirement-top-previous-button [data-testid='stButton'] button, "
+                    ".st-key-retirement-connection-platform .st-key-retirement-top-previous-button [data-testid='stButton'] button *, "
+                    ".st-key-retirement-connection-platform .st-key-retirement-top-previous-button [data-testid='stButton'] button [data-testid='stMarkdownContainer'], "
+                    ".st-key-retirement-connection-platform .st-key-retirement-top-previous-button [data-testid='stButton'] button [data-testid='stMarkdownContainer'] p "
+                    "{ color:#D8B4FE !important; -webkit-text-fill-color:#D8B4FE !important; }"
+                    if _previous_is_read else ""
+                )
                 + (
                     ".st-key-retirement-connection-platform .st-key-retirement-top-previous-clickable [data-testid='stButton'] button:disabled, "
                     ".st-key-retirement-connection-platform .st-key-retirement-top-previous-clickable [data-testid='stButton'] button:disabled *, "
