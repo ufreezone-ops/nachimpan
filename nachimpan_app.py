@@ -4194,7 +4194,7 @@ def _master_report_title(source_id):
 
 
 #--------------------------------------------------------
-# 6.06.01.00 | 자료 공유 초대 링크 생성 및 복사
+# [6.06.01.00] 자료 공유 초대 링크 생성 및 복사
 #--------------------------------------------------------
 def _render_invite_copy_button(entry, source_key, title, region=None):
     """현재 자료의 공개 진입 URL과 초대 문구를 복사하는 버튼을 표시한다."""
@@ -4265,18 +4265,35 @@ def _render_invite_copy_button(entry, source_key, title, region=None):
             copied = true;
           }} catch (error) {{
             try {{
-              const targetDocument = window.parent.document;
-              const textarea = targetDocument.createElement("textarea");
-              textarea.value = payload;
-              textarea.style.position = "fixed";
-              textarea.style.opacity = "0";
-              targetDocument.body.appendChild(textarea);
-              textarea.focus();
-              textarea.select();
-              copied = targetDocument.execCommand("copy");
-              textarea.remove();
-            }} catch (fallbackError) {{
-              copied = false;
+              await navigator.clipboard.writeText(payload);
+              copied = true;
+            }} catch (localClipboardError) {{
+              try {{
+                const localTextarea = document.createElement("textarea");
+                localTextarea.value = payload;
+                localTextarea.style.position = "fixed";
+                localTextarea.style.opacity = "0";
+                document.body.appendChild(localTextarea);
+                localTextarea.focus();
+                localTextarea.select();
+                copied = document.execCommand("copy");
+                localTextarea.remove();
+              }} catch (localFallbackError) {{
+                try {{
+                  const targetDocument = window.parent.document;
+                  const textarea = targetDocument.createElement("textarea");
+                  textarea.value = payload;
+                  textarea.style.position = "fixed";
+                  textarea.style.opacity = "0";
+                  targetDocument.body.appendChild(textarea);
+                  textarea.focus();
+                  textarea.select();
+                  copied = targetDocument.execCommand("copy");
+                  textarea.remove();
+                }} catch (parentFallbackError) {{
+                  copied = false;
+                }}
+              }}
             }}
           }}
           status.textContent = copied
@@ -12241,7 +12258,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 
 
 #--------------------------------------------------------
-# 5.01.01.05 | 초대 URL의 자료·연결창 진입 상태 구성
+# [5.01.01.05] 초대 URL의 자료·연결창 진입 상태 구성
 #--------------------------------------------------------
 if (
     st.session_state.get("_invite_mode", False)
