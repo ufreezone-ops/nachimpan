@@ -1145,7 +1145,7 @@ KOREA_REGION_OPTIONS = [
     "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주",
 ]
 
-# [2.01.03.00] 공유 초대 URL의 지역 코드 표준
+# [1.01.03.00] 공유 초대 URL의 지역 코드 표준
 _INVITE_REGION_CODE_BY_NAME = {
     "서울": "11", "부산": "26", "대구": "27", "인천": "28",
     "광주": "29", "대전": "30", "울산": "31", "세종": "36",
@@ -1691,10 +1691,10 @@ if not st.session_state.get("_invite_mode", False):
         def apply_case_payload(case_dict, case_id=None):
             # 1. 보존해야 할 시스템 핵심 키 목록
             SYSTEM_KEEP_KEYS = {
-            "anonymous_id", "started", "advanced_mode",
-            "_invite_mode", "_invite_route_params", "_invite_route_applied",
-            "_invite_region", "_invite_error",
-        }
+                "anonymous_id", "started", "advanced_mode",
+                "_invite_mode", "_invite_route_params", "_invite_route_applied",
+                "_invite_region", "_invite_error",
+            }
 
             # 2. 시스템 키를 제외한 세션 내 모든 잔여 위젯/데이터 완벽 초기화 (Flush)
             #    pills_* 전체, 주거 선택 위젯, 가족 확인 상태, AI 연금/가족 검토 임시 상태도 함께 제거
@@ -3664,7 +3664,9 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
     elif source_id == "6051500-00":
         _housing_region = st.session_state.get("_invite_region") if st.session_state.get("_invite_mode", False) else None
         if not _housing_region or _housing_region == "지역 선택":
-            _housing_region = st.session_state.get("housing_region") or st.session_state.get("residence_region")
+            _housing_region = st.session_state.get("housing_region")
+        if not _housing_region or _housing_region == "지역 선택":
+            _housing_region = st.session_state.get("residence_region")
         if _housing_region in HOUSING_PRICE_DATA:
             _housing_stats = HOUSING_PRICE_DATA[_housing_region]
             _house_median_eok = _housing_stats[1] / 100000
@@ -4285,7 +4287,7 @@ def _render_invite_copy_button(entry, source_key, title, region=None):
     </body>
     </html>
     """.replace("__PAYLOAD__", _payload)
-    st.components.v1.html(_invite_html, height=48, scrolling=False)
+    st.components.v1.html(_invite_html, height=54, scrolling=False)
 
 
 def _master_report_titles(source_ids, separator=" · "):
@@ -12233,7 +12235,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 
 
 #--------------------------------------------------------
-# 5.01.01.04 | 초대 URL의 자료·연결창 진입 상태 구성
+# 5.01.01.05 | 초대 URL의 자료·연결창 진입 상태 구성
 #--------------------------------------------------------
 if (
     st.session_state.get("_invite_mode", False)
