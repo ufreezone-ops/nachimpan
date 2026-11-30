@@ -4241,8 +4241,9 @@ def _render_invite_copy_button(entry, source_key, title, region=None):
         <div style="display:flex;justify-content:center;align-items:center;width:100%;height:42px;">
           <button id="nachimpan-invite-copy" type="button"
             style="display:inline-flex;align-items:center;justify-content:center;
-            border:6px solid #FEE500;border-radius:7px;background:#FFFFFF;color:#111111;
-            padding:5.6px;font-size:14.4px;font-weight:600;line-height:1.1;
+            box-sizing:border-box;min-height:2.4rem;border:6px solid #FEE500;
+            border-radius:999px;background:#FFFFFF;color:#000000;
+            padding:5.6px;font-size:14.4px;font-weight:850;line-height:1.1;
             white-space:nowrap;cursor:pointer;">
             초대
           </button>
@@ -4972,6 +4973,9 @@ def _show_retirement_report_dialog():
                     st.session_state.pop("_retirement_explorer_source_id", None)
                     st.session_state.pop("_retirement_explorer_resource_id", None)
                     st.session_state.pop("_retirement_explorer_history", None)
+                    st.session_state.pop("_retirement_connection_origin_page", None)
+                    st.session_state.pop("_retirement_connection_origin_anchor", None)
+                    st.session_state.pop("_retirement_connection_entry_source_ids", None)
                     st.session_state["started"] = False
                 elif st.session_state.get("_retirement_connection_origin_page"):
                     _return_to_retirement_origin()
@@ -6620,6 +6624,8 @@ body:has(.st-key-retirement-connection-platform) .st-key-retirement-connection-s
                         st.session_state.pop("_retirement_explorer_resource_id", None)
                         st.session_state.pop("_retirement_explorer_history", None)
                         st.session_state.pop("_retirement_connection_origin_page", None)
+                        st.session_state.pop("_retirement_connection_origin_anchor", None)
+                        st.session_state.pop("_retirement_connection_entry_source_ids", None)
                         st.session_state["started"] = False
                     else:
                         st.session_state["_retirement_explorer_open"] = False
@@ -12264,6 +12270,8 @@ if (
         st.session_state["_retirement_explorer_open"] = True
         st.session_state["_retirement_entry_open"] = False
         st.session_state["_retirement_connection_open"] = _invite_entry == "connection"
+        if _invite_entry == "connection":
+            st.session_state.setdefault("_retirement_connection_origin_page", selected_page)
         _invite_region = _INVITE_REGION_NAME_BY_CODE.get(_invite_params.get("region_code", ""))
         if _invite_source_id == "6051500-00" and _invite_region:
             st.session_state["_invite_region"] = _invite_region
