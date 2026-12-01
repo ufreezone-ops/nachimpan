@@ -4557,7 +4557,7 @@ def _render_master_data_items(_continent_code):
         (_master["continent_code"] == _continent_code)
         & (_master["resource_type"] != "보고서")
         & (_master["status"] == "사용")
-        & (_master["file_format"].str.upper() != "XLSX")
+        & (~_master["file_format"].str.upper().isin(["CSV", "XLSX"]))
     ].sort_values(["public_number", "resource_id"])
     for _, _item in _items.iterrows():
         _resource_id = str(_item.get("resource_id", "")).strip()
@@ -5317,7 +5317,7 @@ def _show_retirement_report_dialog():
 # 6.04.01 | 연결창 자료실 전체 검색
 #--------------------------------------------------------
 def _retirement_connection_search_index():
-    """37개 자료의 보고서 본문·CSV 전체·원본 XLSX와 검색창고 연계정보를 통합 색인한다."""
+    """마스터의 보고서만 독립 검색문서로 색인하고 CSV·XLSX는 결과 문서에서 제외한다."""
     _by_source, _by_resource, _ = _nachimpan_master_resource_maps()
     _documents = []
     _warehouse_by_resource = {}
@@ -5423,84 +5423,8 @@ def _retirement_connection_search_index():
                 "search_text": _warehouse_text([_resource_id]),
             })
 
-    # 기준데이터·원자료 CSV는 앞부분 표본이 아니라 전체 행을 색인한다.
-    # 청크 단위로 읽어 큰 MDIS 원자료도 메모리 사용을 제한한다.
-    _csv_documents = {}
-    for _resource_id, _record in _by_resource.items():
-        _format = str(_record.get("file_format", "")).upper()
-        _relative_path = str(_record.get("file_path", "")).strip()
-        _file_path = Path(__file__).resolve().parent / _relative_path if _relative_path else None
-        if not _file_path or not _file_path.exists():
-            continue
-
-        if _format == "CSV":
-            _text_parts = [
-                str(_record.get("title", "")),
-                str(_record.get("resource_type", "")),
-                str(_record.get("continent", "")),
-                _relative_path,
-            ]
-            try:
-                try:
-                    _reader = pd.read_csv(
-                        _file_path, encoding="utf-8-sig", dtype=str,
-                        chunksize=5000, keep_default_na=False,
-                    )
-                    for _chunk in _reader:
-                        _text_parts.extend(map(str, _chunk.columns))
-                        _text_parts.extend(_chunk.astype(str).values.ravel().tolist())
-                except UnicodeDecodeError:
-                    _reader = pd.read_csv(
-                        _file_path, encoding="cp949", dtype=str,
-                        chunksize=5000, keep_default_na=False,
-                    )
-                    for _chunk in _reader:
-                        _text_parts.extend(map(str, _chunk.columns))
-                        _text_parts.extend(_chunk.astype(str).values.ravel().tolist())
-            except Exception:
-                # 파일 읽기에 실패해도 제목·경로·검색창고 정보는 검색 가능하게 둔다.
-                pass
-
-            _doc = {
-                "key": _resource_id,
-                "source_id": "",
-                "resource_id": _resource_id,
-                "title": _record.get("title", ""),
-                "label": _record.get("display_label", ""),
-                "kind": _record.get("resource_type", "통계 원자료"),
-                "text": " ".join(_text_parts),
-                "search_text": _warehouse_text([_resource_id]),
-            }
-            _documents.append(_doc)
-            _csv_documents[_resource_id] = _doc
-
-    # 원본 XLSX(NCH-0036)는 별도 중복 검색결과로 노출하지 않고,
-    # 대응하는 추출 CSV(NCH-0037)의 검색문서에 원본 시트·열·값을 보강한다.
-    for _resource_id, _record in _by_resource.items():
-        if str(_record.get("file_format", "")).upper() != "XLSX":
-            continue
-        _relative_path = str(_record.get("file_path", "")).strip()
-        _file_path = Path(__file__).resolve().parent / _relative_path if _relative_path else None
-        if not _file_path or not _file_path.exists():
-            continue
-        _target_doc = _csv_documents.get("NCH-0037")
-        if not _target_doc:
-            continue
-        _target_doc["search_text"] = (
-            str(_target_doc.get("search_text", ""))
-            + " " + _warehouse_text([_resource_id])
-        )
-        try:
-            _workbook = pd.read_excel(_file_path, sheet_name=None, dtype=str)
-            _workbook_parts = []
-            for _sheet_name, _frame in _workbook.items():
-                _workbook_parts.append(str(_sheet_name))
-                _workbook_parts.extend(map(str, _frame.columns))
-                _workbook_parts.extend(_frame.fillna("").astype(str).values.ravel().tolist())
-            _target_doc["text"] += " " + " ".join(_workbook_parts)
-        except Exception:
-            # XLSX 엔진이 없는 환경에서도 대응 CSV와 원본의 연계정보는 유지한다.
-            pass
+    # CSV·XLSX는 원자료 또는 계산용 데이터로 보존하되 독립 검색문서는 만들지 않는다.
+    # 검색 결과는 위에서 마스터에 등록된 보고서 본문과 보고서별 검색창고 정보로 구성한다.
 
     return _documents or []
 #--------------------------------------------------------
@@ -5584,7 +5508,7 @@ def _retirement_connection_search_terms(query):
 # 6.04.01.03 | 사전 기반 연결창 검색
 #--------------------------------------------------------
 def _retirement_connection_search(query):
-    """질문을 여러 주제로 해석하고, Q&A·개념관계의 자료 ID를 보고서와 CSV에 연결한다."""
+    """질문을 여러 주제로 해석하고, Q&A·개념관계의 자료 ID를 대표 보고서 검색문서에 연결한다."""
     _query = str(query or "").strip()
     if not _query:
         return []
@@ -6032,7 +5956,12 @@ def _show_retirement_connection_dialog():
                 _entry_reason,
             )
 
-    _related_rows = list(_candidate_by_key.values())
+    # 연결창의 다음 자료와 추천 목록도 대표 보고서만 노출한다.
+    # CSV는 내부 근거·계산 데이터로 유지하되 독립 탐색 대상으로 취급하지 않는다.
+    _related_rows = [
+        _item for _item in _candidate_by_key.values()
+        if _item.get("resource_type") == "보고서"
+    ]
     _related_rows.sort(
         key=lambda item: (
             -item["raw_score"],
