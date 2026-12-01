@@ -5313,7 +5313,7 @@ def _retirement_connection_search(query):
     # '평균 나이'처럼 주제어가 없는 질문은 기존처럼 통계 보조어로 검색할 수 있다.
     _query_topic_terms = [
         _term for _term in _terms.get("base", _direct_terms)
-        if _term not in {"평균", "나이", "연령"}
+        if _term not in {"평균", "나이", "연령", "예산", "비용", "금액", "가격", "통계"}
     ]
 
     def _compact_text(_value):
@@ -5487,7 +5487,7 @@ def _retirement_connection_search(query):
                 _multiplier = 1.0 if _kind == "원문" else (0.55 if _kind == "동의어" else 0.35)
                 # 평균·나이·연령은 여러 주제에 공통으로 등장하는 통계 보조어다.
                 # 구체적인 주제어보다 약하게 반영해 무관한 자료의 유입을 억제한다.
-                _generic_modifier = 0.22 if _kind == "원문" and _term in {"평균", "나이", "연령"} else 1.0
+                _generic_modifier = 0.22 if _kind == "원문" and _term in {"평균", "나이", "연령", "예산", "비용", "금액", "가격", "통계"} else 1.0
                 _score += _base * _weight * _multiplier * _generic_modifier
                 _matched.append(_term)
                 _match_kinds.add(_kind)
