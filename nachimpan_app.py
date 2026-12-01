@@ -3362,9 +3362,9 @@ def _render_retirement_explorer_report(source_id):
 - [분석 README](https://github.com/ufreezone-ops/nachimpan/blob/dev/data/기준데이터/생애최초주택_구입자금구성_2024_README.md)
 """)
     elif source_id == "6050800-00":
-        st.markdown("**결혼비용은 누가 어떻게 부담하나?**")
         # NCH0015_DATA_VIEW_PIE_START | 자료보기 창의 핵심요약 그래프
-        st.markdown("**핵심요약 | 전체 결혼비용의 추정 부담 구조**")
+        _wedding_center_color = "#CBD5E1" if str(st.get_option("theme.base") or "light").lower() == "dark" else "#64748B"
+        st.markdown("**핵심요약 - 결혼비용의 구조**")
         fig_total_wedding_share = go.Figure(data=[go.Pie(
             labels=["신랑 본인", "신랑 부모", "신부 본인", "신부 부모", "대출"],
             values=[7689.621, 9410.282, 3981.584, 3176.830, 6215.683],
@@ -3377,21 +3377,21 @@ def _render_retirement_explorer_report(source_id):
             sort=False
         )])
         fig_total_wedding_share.update_layout(
-            title="전체 결혼비용 3억 474만 원의 추정 분담 구조",
+            title=None,
             showlegend=False,
-            margin=dict(t=54, b=8, l=8, r=8),
+            margin=dict(t=12, b=8, l=8, r=8),
             height=360,
             annotations=[dict(
                 text="3억 474만 원", x=0.5, y=0.5,
                 xref="paper", yref="paper", showarrow=False,
-                font=dict(size=16, color="#FFFFFF"),
-                bgcolor="#334155", bordercolor="#334155", borderpad=4
+                font=dict(size=16, color=_wedding_center_color),
+                bgcolor="rgba(0,0,0,0)"
             )]
         )
         st.plotly_chart(fig_total_wedding_share, use_container_width=True, config={"displayModeBar": False})
-        st.caption("※ 가연 「2024 결혼비용 리포트」의 전체 비용을 기준으로, 한국보건사회연구원 2019년 조사에서 확인한 영역별 부담 비중을 적용한 추정치입니다. 2024년 부담 주체별 직접 조사 결과는 아닙니다.")
+        st.caption("※ 가연 「2024 결혼비용 리포트」 기준으로, 한국보건사회연구원 2019년 조사에서 확인한 영역별 부담 비중을 적용한 추정치입니다.")
 
-        st.markdown("**2차 보기 | 신혼집 비용의 자금 부담 구조**")
+        st.markdown("**신혼집 자금 구조**")
         fig_house_share_detail = go.Figure(data=[go.Pie(
             labels=["신랑 본인", "신랑 부모", "신부 본인", "신부 부모", "대출"],
             values=[4850, 6198, 1866, 1418, 4960],
@@ -3404,19 +3404,19 @@ def _render_retirement_explorer_report(source_id):
             sort=False
         )])
         fig_house_share_detail.update_layout(
-            title="신혼집 주거자금 1억 9,292만 원의 구성",
+            title=None,
             showlegend=False,
-            margin=dict(t=54, b=8, l=8, r=8),
+            margin=dict(t=12, b=8, l=8, r=8),
             height=340,
             annotations=[dict(
                 text="1억 9,292만 원", x=0.5, y=0.5,
                 xref="paper", yref="paper", showarrow=False,
-                font=dict(size=15, color="#FFFFFF"),
-                bgcolor="#334155", bordercolor="#334155", borderpad=4
+                font=dict(size=16, color=_wedding_center_color),
+                bgcolor="rgba(0,0,0,0)"
             )]
         )
         st.plotly_chart(fig_house_share_detail, use_container_width=True, config={"displayModeBar": False})
-        st.caption("※ 신혼집 파이는 한국보건사회연구원 표 3-9의 2015년 가격 기준 금액입니다. 대출은 가족 부담과 구분해 별도 표시했습니다.")
+        st.caption("※ 한국보건사회연구원 표 3-9의 2015년 가격 기준 금액입니다.")
         # NCH0015_DATA_VIEW_PIE_END
 
         st.markdown("""
@@ -12024,8 +12024,9 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
         st.markdown('<div id="stats-anchor-marriage-cost" style="scroll-margin-top: 150px;"></div>', unsafe_allow_html=True)
         with st.popover(_stats_label("6050800-00")):
             # 핵심요약: 전체 결혼비용 부담 구조를 먼저 보여주고, 신혼집 비용을 별도로 확대
+            _wedding_center_color = "#CBD5E1" if str(st.get_option("theme.base") or "light").lower() == "dark" else "#64748B"
             st.markdown("## 결혼비용은 누가 어떻게 부담하나?")
-            st.markdown("**핵심요약 | 전체 결혼비용의 추정 부담 구조**")
+            st.markdown("**핵심요약 - 결혼비용의 구조**")
 
             fig_total_wedding_share = go.Figure(data=[go.Pie(
                 labels=["신랑 본인", "신랑 부모", "신부 본인", "신부 부모", "대출"],
@@ -12039,25 +12040,23 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
                 sort=False
             )])
             fig_total_wedding_share.update_layout(
-                title="전체 결혼비용 3억 474만 원의 추정 분담 구조",
+                title=None,
                 showlegend=False,
-                margin=dict(t=54, b=8, l=8, r=8),
+                margin=dict(t=12, b=8, l=8, r=8),
                 height=360,
                 annotations=[dict(
                     text="3억 474만 원",
                     x=0.5, y=0.5,
                     xref="paper", yref="paper",
                     showarrow=False,
-                    font=dict(size=16, color="#FFFFFF"),
-                    bgcolor="#334155",
-                    bordercolor="#334155",
-                    borderpad=4
+                    font=dict(size=16, color=_wedding_center_color),
+                    bgcolor="rgba(0,0,0,0)"
                 )]
             )
             st.plotly_chart(fig_total_wedding_share, use_container_width=True, config={"displayModeBar": False})
-            st.caption("※ 전체 비용은 가연 「2024 결혼비용 리포트」의 신혼집 2억 4,176만 원과 신혼집 외 6,298만 원을 기준으로 합니다. 각 영역의 부담 주체별 비중은 한국보건사회연구원의 2019년 조사 구조를 적용해 환산한 추정치이며, 2024년에 신랑·신부·양가 부모의 부담을 직접 조사한 결과는 아닙니다.")
+            st.caption("※ 가연 「2024 결혼비용 리포트」 기준으로, 한국보건사회연구원 2019년 조사에서 확인한 영역별 부담 비중을 적용한 추정치입니다.")
 
-            st.markdown("**2차 보기 | 신혼집 비용의 자금 부담 구조**")
+            st.markdown("**신혼집 자금 구조**")
             fig_house_share_detail = go.Figure(data=[go.Pie(
                 labels=["신랑 본인", "신랑 부모", "신부 본인", "신부 부모", "대출"],
                 values=[4850, 6198, 1866, 1418, 4960],
@@ -12070,23 +12069,21 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
                 sort=False
             )])
             fig_house_share_detail.update_layout(
-                title="신혼집 주거자금 1억 9,292만 원의 구성",
+                title=None,
                 showlegend=False,
-                margin=dict(t=54, b=8, l=8, r=8),
+                margin=dict(t=12, b=8, l=8, r=8),
                 height=340,
                 annotations=[dict(
                     text="1억 9,292만 원",
                     x=0.5, y=0.5,
                     xref="paper", yref="paper",
                     showarrow=False,
-                    font=dict(size=15, color="#FFFFFF"),
-                    bgcolor="#334155",
-                    bordercolor="#334155",
-                    borderpad=4
+                    font=dict(size=16, color=_wedding_center_color),
+                    bgcolor="rgba(0,0,0,0)"
                 )]
             )
             st.plotly_chart(fig_house_share_detail, use_container_width=True, config={"displayModeBar": False})
-            st.caption("※ 신혼집 파이는 한국보건사회연구원 표 3-9의 2015년 가격 기준 금액입니다. 대출은 가족 부담과 구분해 별도 항목으로 표시했습니다.")
+            st.caption("※ 한국보건사회연구원 표 3-9의 2015년 가격 기준 금액입니다.")
 
             st.markdown("""
 
