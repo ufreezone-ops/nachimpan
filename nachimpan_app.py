@@ -5399,6 +5399,12 @@ def _retirement_connection_search(query):
         _core_overlap = [_term for _term in _overlap if _term in _core_tokens]
         _qa_compact = re.sub(r"[^가-힣A-Za-z0-9]", "", str(_row.get("예상질문", ""))).lower()
         _exact_question = bool(_query_compact and _query_compact in _qa_compact)
+        # 구체적인 질문 주제가 있으면 평균·나이 등 일반 통계어만 겹치는 QA는 제외한다.
+        _topic_overlap = [
+            _term for _term in _overlap if _term in _query_topic_terms
+        ]
+        if _query_topic_terms and not _topic_overlap and not _exact_question:
+            continue
         # 확장검색어 한 단어만 우연히 겹치는 QA는 제외한다.
         if len(_overlap) < 2 and not _core_overlap and not _exact_question:
             continue
@@ -5554,7 +5560,9 @@ def _retirement_connection_search(query):
     # 검색 결과는 최대 8건까지 제시해 여러 주제의 탐색 폭을 보장한다.
     _selected = []
     _selected_keys = set()
-    for _topic in _direct_terms:
+    # 대표자료 우선 선택은 질문의 구체적인 주제어를 기준으로 한다.
+    # 평균·나이·연령 같은 보조어가 별도 주제처럼 자료를 끌어오지 않게 한다.
+    for _topic in (_query_topic_terms or _direct_terms):
         if len(_selected) >= 8:
             break
         _candidate = next(
