@@ -3212,7 +3212,8 @@ def build_official_nta_chart():
             title=dict(text="연령 (세)", font=dict(size=13, color="#94A3B8")),
             tickfont=dict(size=12, color="#94A3B8"),
             gridcolor="rgba(100, 116, 139, 0.2)",
-            tickmode="linear", tick0=0, dtick=5,
+            tickmode="linear", tick0=0, dtick=10,
+            tickangle=0,
             range=[0, 85],
             fixedrange=True
         ),
@@ -3229,8 +3230,8 @@ def build_official_nta_chart():
             y=-0.28,
             xanchor="center",
             x=0.5,
-            font=dict(size=12, color="#FFFFFF"),
-            bgcolor="rgba(15, 23, 42, 0.42)",
+            font=dict(size=12, color="#000000"),
+            bgcolor="rgba(0,0,0,0)",
             traceorder="normal"
         ),
         hovermode="x unified"
