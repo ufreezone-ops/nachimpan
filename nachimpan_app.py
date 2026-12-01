@@ -3503,7 +3503,7 @@ def _render_retirement_explorer_report(source_id):
 - 산출 정의와 분모별 비율: 같은 폴더의 README 참고
 
 원문: [한국보건사회연구원 연구보고서 PDF](https://repository.kihasa.re.kr/bitstream/201002/37080/2/%EC%97%B0%EA%B5%AC%EB%B3%B4%EA%B3%A0%EC%84%9C%28%EC%88%98%EC%8B%9C%29%202020-08.pdf)
-    """)
+    """, unsafe_allow_html=True)
     elif source_id == "6050300-00":
         st.markdown("""
 삶의 큰 전환기에 필요한 주거비와 자금 흐름을 살펴보는 영역입니다.
@@ -12182,7 +12182,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 - 산출 정의와 분모별 비율: 같은 폴더의 README 참고
 
 원문: [한국보건사회연구원 연구보고서 PDF](https://repository.kihasa.re.kr/bitstream/201002/37080/2/%EC%97%B0%EA%B5%AC%EB%B3%B4%EA%B3%A0%EC%84%9C%28%EC%88%98%EC%8B%9C%29%202020-08.pdf)
-    """)
+    """, unsafe_allow_html=True)
 
 
 
