@@ -3446,22 +3446,28 @@ def _render_retirement_explorer_report(source_id):
 <th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:right;">금액</th>
 <th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:right;">비중</th>
 </tr></thead><tbody>
-<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">신랑 본인</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">4,850만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">25.1%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">신랑</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">4,850만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">25.1%</td></tr>
 <tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">신랑 부모</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">6,198만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">32.1%</td></tr>
-<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">신부 본인</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">1,866만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">9.7%</td></tr>
-<tr><td style="padding:0.5rem 0.65rem;">신부 부모</td><td style="padding:0.5rem 0.65rem; text-align:right;">1,418만 원</td><td style="padding:0.5rem 0.65rem; text-align:right;">7.3%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">신부</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">1,866만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">9.7%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">신부 부모</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">1,418만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">7.3%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; font-weight:700;">대출</td><td style="padding:0.5rem 0.65rem; text-align:right; font-weight:700;">4,960만 원</td><td style="padding:0.5rem 0.65rem; text-align:right; font-weight:700;">25.7%</td></tr>
 </tbody></table>
 
-네 주체의 비대출 자금 합계는 1억 4,332만 원입니다. 이 금액 안에서 신랑 본인과 신랑 부모의 몫은 **77.1%**, 신부 본인과 신부 부모의 몫은 **22.9%**입니다. 전체 주거자금에는 대출 4,960만 원(25.7%)도 별도로 포함됩니다.
+
 
 **자금 원천별 신랑 측·신부 측 구성비**
 
-| 자금 원천 | 신랑 측 | 신부 측 |
-|---|---:|---:|
-| 본인 자기자금 | 72.2% | 27.8% |
-| 부모 지원 | 81.4% | 18.6% |
-| 대출 | 87.2% | 12.8% |
-| 전체 주거자금 | 79.7% | 20.3% |
+<table style="width:100%; border-collapse:collapse; margin:0.4rem 0 1rem;">
+<thead><tr>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:left;">자금 원천</th>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:right;">신랑 측</th>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:right;">신부 측</th>
+</tr></thead><tbody>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">본인 자기자금</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">72.2%</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">27.8%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">부모 지원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">81.4%</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">18.6%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">대출</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">87.2%</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">12.8%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem;">전체 주거자금</td><td style="padding:0.5rem 0.65rem; text-align:right;">79.7%</td><td style="padding:0.5rem 0.65rem; text-align:right;">20.3%</td></tr>
+</tbody></table>
 
 보고서가 제시한 신랑 측 전체 조달액 79.7%와 신부 측 20.3%에는 각 측의 대출까지 포함되어 있습니다. 따라서 이 79.7%를 신랑 본인과 신랑 부모만의 부담률로 읽어서는 안 됩니다.
 
@@ -3469,17 +3475,22 @@ def _render_retirement_explorer_report(source_id):
 
 여기에는 혼수 등 내구소비재, 신혼여행, 결혼식 비용 등이 포함됩니다. 표 3-10의 신랑 측·신부 측 금액과 각 측 내부의 부담 구성을 함께 봅니다.
 
-| 부담 주체 | 신랑 측 금액 | 신랑 측 내 비중 | 신부 측 금액 | 신부 측 내 비중 |
-|---|---:|---:|---:|---:|
-| 본인 | 1,848만 원 | 49.5% | 1,884만 원 | 54.0% |
-| 부모 | 1,884만 원 | 50.5% | 1,605만 원 | 46.0% |
-| **측별 합계** | **3,732만 원** | **100.0%** | **3,489만 원** | **100.0%** |
+<table style="width:100%; border-collapse:collapse; margin:0.4rem 0 1rem;">
+<thead><tr>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:left;">주체</th>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:right;">금액</th>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:right;">비중</th>
+</tr></thead><tbody>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">신랑 측</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">3,732만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">51.7%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">신부 측</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">3,489만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">48.3%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; font-weight:700;">전체</td><td style="padding:0.5rem 0.65rem; text-align:right; font-weight:700;">7,221만 원</td><td style="padding:0.5rem 0.65rem; text-align:right; font-weight:700;">100.0%</td></tr>
+</tbody></table>
 
-보고서의 평균 열은 본인 부담 1,866만 원(51.7%), 부모 지원 1,745만 원(48.3%), 합계 3,611만 원입니다. 이 3,611만 원은 신랑 측과 신부 측 금액의 평균이지 두 측의 금액을 합산한 값이 아닙니다.
+신혼집 외 결혼비용은 신랑 측 3,732만 원(51.7%), 신부 측 3,489만 원(48.3%)으로 거의 절반씩 부담한 것으로 나타납니다.
 
 **읽을 때 기억할 점**
 
-- 신혼집은 주거자금 조달에서 신랑 측 기여가 더 크게 나타났습니다. 대출을 제외한 네 주체 자금 중 신랑 측 비중은 77.1%입니다.
+- 신혼집 주거자금은 네 가족 주체의 부담액과 대출을 구분해 확인할 수 있습니다.
 - 신혼집 외 비용은 신랑 측 3,732만 원, 신부 측 3,489만 원으로 큰 차이가 나타나지 않았습니다. 각 측 내부에서는 본인과 부모가 대체로 절반씩 부담했습니다.
 - 이는 조사에 참여한 신혼부부의 평균적 경향입니다. 모든 가정이 같은 비율로 부담하거나 부모 지원을 받는다는 뜻은 아닙니다.
 
@@ -12125,22 +12136,28 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 <th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:right;">금액</th>
 <th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:right;">비중</th>
 </tr></thead><tbody>
-<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">신랑 본인</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">4,850만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">25.1%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">신랑</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">4,850만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">25.1%</td></tr>
 <tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">신랑 부모</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">6,198만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">32.1%</td></tr>
-<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">신부 본인</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">1,866만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">9.7%</td></tr>
-<tr><td style="padding:0.5rem 0.65rem;">신부 부모</td><td style="padding:0.5rem 0.65rem; text-align:right;">1,418만 원</td><td style="padding:0.5rem 0.65rem; text-align:right;">7.3%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">신부</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">1,866만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">9.7%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">신부 부모</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">1,418만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">7.3%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; font-weight:700;">대출</td><td style="padding:0.5rem 0.65rem; text-align:right; font-weight:700;">4,960만 원</td><td style="padding:0.5rem 0.65rem; text-align:right; font-weight:700;">25.7%</td></tr>
 </tbody></table>
 
-네 주체의 비대출 자금 합계는 1억 4,332만 원입니다. 이 금액 안에서 신랑 본인과 신랑 부모의 몫은 **77.1%**, 신부 본인과 신부 부모의 몫은 **22.9%**입니다. 전체 주거자금에는 대출 4,960만 원(25.7%)도 별도로 포함됩니다.
+
 
 **자금 원천별 신랑 측·신부 측 구성비**
 
-| 자금 원천 | 신랑 측 | 신부 측 |
-|---|---:|---:|
-| 본인 자기자금 | 72.2% | 27.8% |
-| 부모 지원 | 81.4% | 18.6% |
-| 대출 | 87.2% | 12.8% |
-| 전체 주거자금 | 79.7% | 20.3% |
+<table style="width:100%; border-collapse:collapse; margin:0.4rem 0 1rem;">
+<thead><tr>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:left;">자금 원천</th>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:right;">신랑 측</th>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:right;">신부 측</th>
+</tr></thead><tbody>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">본인 자기자금</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">72.2%</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">27.8%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">부모 지원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">81.4%</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">18.6%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">대출</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">87.2%</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">12.8%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem;">전체 주거자금</td><td style="padding:0.5rem 0.65rem; text-align:right;">79.7%</td><td style="padding:0.5rem 0.65rem; text-align:right;">20.3%</td></tr>
+</tbody></table>
 
 보고서가 제시한 신랑 측 전체 조달액 79.7%와 신부 측 20.3%에는 각 측의 대출까지 포함되어 있습니다. 따라서 이 79.7%를 신랑 본인과 신랑 부모만의 부담률로 읽어서는 안 됩니다.
 
@@ -12148,17 +12165,22 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 
 여기에는 혼수 등 내구소비재, 신혼여행, 결혼식 비용 등이 포함됩니다. 표 3-10의 신랑 측·신부 측 금액과 각 측 내부의 부담 구성을 함께 봅니다.
 
-| 부담 주체 | 신랑 측 금액 | 신랑 측 내 비중 | 신부 측 금액 | 신부 측 내 비중 |
-|---|---:|---:|---:|---:|
-| 본인 | 1,848만 원 | 49.5% | 1,884만 원 | 54.0% |
-| 부모 | 1,884만 원 | 50.5% | 1,605만 원 | 46.0% |
-| **측별 합계** | **3,732만 원** | **100.0%** | **3,489만 원** | **100.0%** |
+<table style="width:100%; border-collapse:collapse; margin:0.4rem 0 1rem;">
+<thead><tr>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:left;">주체</th>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:right;">금액</th>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:right;">비중</th>
+</tr></thead><tbody>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">신랑 측</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">3,732만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">51.7%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">신부 측</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">3,489만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">48.3%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; font-weight:700;">전체</td><td style="padding:0.5rem 0.65rem; text-align:right; font-weight:700;">7,221만 원</td><td style="padding:0.5rem 0.65rem; text-align:right; font-weight:700;">100.0%</td></tr>
+</tbody></table>
 
-보고서의 평균 열은 본인 부담 1,866만 원(51.7%), 부모 지원 1,745만 원(48.3%), 합계 3,611만 원입니다. 이 3,611만 원은 신랑 측과 신부 측 금액의 평균이지 두 측의 금액을 합산한 값이 아닙니다.
+신혼집 외 결혼비용은 신랑 측 3,732만 원(51.7%), 신부 측 3,489만 원(48.3%)으로 거의 절반씩 부담한 것으로 나타납니다.
 
 **읽을 때 기억할 점**
 
-- 신혼집은 주거자금 조달에서 신랑 측 기여가 더 크게 나타났습니다. 대출을 제외한 네 주체 자금 중 신랑 측 비중은 77.1%입니다.
+- 신혼집 주거자금은 네 가족 주체의 부담액과 대출을 구분해 확인할 수 있습니다.
 - 신혼집 외 비용은 신랑 측 3,732만 원, 신부 측 3,489만 원으로 큰 차이가 나타나지 않았습니다. 각 측 내부에서는 본인과 부모가 대체로 절반씩 부담했습니다.
 - 이는 조사에 참여한 신혼부부의 평균적 경향입니다. 모든 가정이 같은 비율로 부담하거나 부모 지원을 받는다는 뜻은 아닙니다.
 
