@@ -5028,45 +5028,12 @@ def _show_retirement_report_dialog():
 # 6.04.01 | 연결창 자료실 전체 검색
 #--------------------------------------------------------
 def _retirement_connection_search_index():
-    """보고서 본문과 사용 중인 CSV 자료의 제목·변수·내용을 검색용으로 구성한다."""
+    """37개 자료의 보고서 본문·CSV 전체·원본 XLSX와 검색창고 연계정보를 통합 색인한다."""
     _by_source, _by_resource, _ = _nachimpan_master_resource_maps()
     _documents = []
-    try:
-        _tree = ast.parse(textwrap.dedent(inspect.getsource(_render_retirement_explorer_report)))
-        def _collect_report_branches(_nodes):
-            for _node in _nodes:
-                if isinstance(_node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                    _collect_report_branches(_node.body)
-                    continue
-                if isinstance(_node, ast.If):
-                    _source_key = None
-                    if isinstance(_node.test, ast.Compare) and isinstance(_node.test.left, ast.Name) and _node.test.left.id == "source_id":
-                        if _node.test.comparators and isinstance(_node.test.comparators[0], ast.Constant):
-                            _source_key = str(_node.test.comparators[0].value)
-                    if _source_key:
-                        _body_text = " ".join(
-                            _child.value for _child in ast.walk(ast.Module(body=_node.body, type_ignores=[]))
-                            if isinstance(_child, ast.Constant) and isinstance(_child.value, str)
-                        )
-                        _record = _by_source.get(_source_key)
-                        if _record:
-                            _documents.append({
-                                "key": _source_key, "source_id": _source_key, "resource_id": "",
-                                "title": _record.get("title", ""), "label": _record.get("display_label", ""),
-                                "kind": "보고서", "text": _body_text,
-                            })
-                    _collect_report_branches(_node.orelse)
-        _collect_report_branches(_tree.body)
-    except Exception:
-        for _key, _record in _by_source.items():
-            _documents.append({
-                "key": _key, "source_id": _key, "resource_id": "",
-                "title": _record.get("title", ""), "label": _record.get("display_label", ""),
-                "kind": "보고서", "text": "",
-            })
+    _warehouse_by_resource = {}
 
-    # 자료별 검색창고 연계표를 본문과 분리된 검색 필드로 연결한다.
-    # 화면에 표시하는 보고서 본문이나 핵심 요약은 변경하지 않는다.
+    # 검색창고는 원자료와 분리된 구조화 메타데이터로 관리한다.
     _warehouse_path = (
         Path(__file__).resolve().parent
         / "data" / "연관성" / "검색사전" / "검색창고_연계표.csv"
@@ -5081,68 +5048,172 @@ def _retirement_connection_search_index():
                 _warehouse_frame = pd.read_csv(
                     _warehouse_path, encoding="cp949", dtype=str
                 ).fillna("")
-            for _warehouse_row in _warehouse_frame.to_dict("records"):
-                _resource_id = str(_warehouse_row.get("resource_id", "")).strip()
-                _record = _by_resource.get(_resource_id)
-                if not _record:
-                    continue
-                _source_id = str(_record.get("source_id", "")).strip()
-                _doc = next(
-                    (
-                        _item for _item in _documents
-                        if _source_id and _item.get("source_id") == _source_id
-                    ),
-                    None,
-                )
-                if not _doc and _resource_id:
-                    _doc = next(
-                        (
-                            _item for _item in _documents
-                            if _item.get("resource_id") == _resource_id
-                        ),
-                        None,
-                    )
-                if not _doc:
-                    continue
-                _warehouse_fields = (
-                    "대표주제", "핵심개념", "검색표현", "핵심수치"
-                )
-                _doc["search_text"] = " ".join(
-                    str(_warehouse_row.get(_field, "")).replace(";", " ")
-                    for _field in _warehouse_fields
-                )
-                _doc["search_warehouse_id"] = _resource_id
+            for _row in _warehouse_frame.to_dict("records"):
+                _resource_id = str(_row.get("resource_id", "")).strip()
+                if _resource_id:
+                    _warehouse_by_resource[_resource_id] = _row
         except Exception:
-            # 연계표가 없거나 읽히지 않아도 기존 검색은 계속 작동한다.
-            pass
+            _warehouse_by_resource = {}
 
+    def _warehouse_text(_resource_ids):
+        _parts = []
+        for _resource_id in _resource_ids:
+            _row = _warehouse_by_resource.get(str(_resource_id or "").strip(), {})
+            for _field in ("대표주제", "핵심개념", "검색표현", "핵심수치"):
+                _value = str(_row.get(_field, "")).replace(";", " ").strip()
+                if _value:
+                    _parts.append(_value)
+        return " ".join(_parts)
+
+    # 보고서의 실제 Markdown 문자열을 AST로 수집한다.
+    # FunctionDef 내부까지 재귀 탐색해 23개 보고서 분기를 모두 읽는다.
+    try:
+        _tree = ast.parse(textwrap.dedent(inspect.getsource(_render_retirement_explorer_report)))
+
+        def _collect_report_branches(_nodes):
+            for _node in _nodes:
+                if isinstance(_node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    _collect_report_branches(_node.body)
+                    continue
+                if isinstance(_node, ast.If):
+                    _source_key = None
+                    if (
+                        isinstance(_node.test, ast.Compare)
+                        and isinstance(_node.test.left, ast.Name)
+                        and _node.test.left.id == "source_id"
+                        and _node.test.comparators
+                        and isinstance(_node.test.comparators[0], ast.Constant)
+                    ):
+                        _source_key = str(_node.test.comparators[0].value)
+                    if _source_key:
+                        _body_text = " ".join(
+                            _child.value
+                            for _child in ast.walk(ast.Module(body=_node.body, type_ignores=[]))
+                            if isinstance(_child, ast.Constant) and isinstance(_child.value, str)
+                        )
+                        _record = _by_source.get(_source_key)
+                        if _record:
+                            _resource_id = next(
+                                (
+                                    _rid for _rid, _item in _by_resource.items()
+                                    if str(_item.get("source_id", "")).strip() == _source_key
+                                ),
+                                "",
+                            )
+                            _documents.append({
+                                "key": _source_key,
+                                "source_id": _source_key,
+                                "resource_id": _resource_id,
+                                "title": _record.get("title", ""),
+                                "label": _record.get("display_label", ""),
+                                "kind": "보고서",
+                                "text": _body_text,
+                                "search_text": _warehouse_text([_resource_id]),
+                            })
+                    _collect_report_branches(_node.orelse)
+
+        _collect_report_branches(_tree.body)
+    except Exception:
+        # AST 수집에 문제가 있어도 마스터에 등록된 보고서 제목과 연계정보는 색인한다.
+        for _source_id, _record in _by_source.items():
+            _resource_id = next(
+                (
+                    _rid for _rid, _item in _by_resource.items()
+                    if str(_item.get("source_id", "")).strip() == str(_source_id)
+                ),
+                "",
+            )
+            _documents.append({
+                "key": _source_id,
+                "source_id": _source_id,
+                "resource_id": _resource_id,
+                "title": _record.get("title", ""),
+                "label": _record.get("display_label", ""),
+                "kind": "보고서",
+                "text": "",
+                "search_text": _warehouse_text([_resource_id]),
+            })
+
+    # 기준데이터·원자료 CSV는 앞부분 표본이 아니라 전체 행을 색인한다.
+    # 청크 단위로 읽어 큰 MDIS 원자료도 메모리 사용을 제한한다.
+    _csv_documents = {}
     for _resource_id, _record in _by_resource.items():
-        if str(_record.get("file_format", "")).upper() != "CSV":
-            continue
-        _text = " ".join([
-            _record.get("title", ""), _record.get("resource_type", ""),
-            _record.get("continent", ""), _record.get("file_path", ""),
-        ])
-        _relative_path = _record.get("file_path", "")
+        _format = str(_record.get("file_format", "")).upper()
+        _relative_path = str(_record.get("file_path", "")).strip()
         _file_path = Path(__file__).resolve().parent / _relative_path if _relative_path else None
-        if _file_path and _file_path.exists():
+        if not _file_path or not _file_path.exists():
+            continue
+
+        if _format == "CSV":
+            _text_parts = [
+                str(_record.get("title", "")),
+                str(_record.get("resource_type", "")),
+                str(_record.get("continent", "")),
+                _relative_path,
+            ]
             try:
                 try:
-                    _frame = pd.read_csv(_file_path, encoding="utf-8-sig", nrows=150, dtype=str)
+                    _reader = pd.read_csv(
+                        _file_path, encoding="utf-8-sig", dtype=str,
+                        chunksize=5000, keep_default_na=False,
+                    )
+                    for _chunk in _reader:
+                        _text_parts.extend(map(str, _chunk.columns))
+                        _text_parts.extend(_chunk.astype(str).values.ravel().tolist())
                 except UnicodeDecodeError:
-                    _frame = pd.read_csv(_file_path, encoding="cp949", nrows=150, dtype=str)
-                _text += " " + " ".join(map(str, _frame.columns))
-                _text += " " + " ".join(_frame.fillna("").astype(str).values.ravel().tolist())
+                    _reader = pd.read_csv(
+                        _file_path, encoding="cp949", dtype=str,
+                        chunksize=5000, keep_default_na=False,
+                    )
+                    for _chunk in _reader:
+                        _text_parts.extend(map(str, _chunk.columns))
+                        _text_parts.extend(_chunk.astype(str).values.ravel().tolist())
             except Exception:
+                # 파일 읽기에 실패해도 제목·경로·검색창고 정보는 검색 가능하게 둔다.
                 pass
-        _documents.append({
-            "key": _resource_id, "source_id": "", "resource_id": _resource_id,
-            "title": _record.get("title", ""), "label": _record.get("display_label", ""),
-            "kind": _record.get("resource_type", "통계 원자료"), "text": _text,
-        })
+
+            _doc = {
+                "key": _resource_id,
+                "source_id": "",
+                "resource_id": _resource_id,
+                "title": _record.get("title", ""),
+                "label": _record.get("display_label", ""),
+                "kind": _record.get("resource_type", "통계 원자료"),
+                "text": " ".join(_text_parts),
+                "search_text": _warehouse_text([_resource_id]),
+            }
+            _documents.append(_doc)
+            _csv_documents[_resource_id] = _doc
+
+    # 원본 XLSX(NCH-0036)는 별도 중복 검색결과로 노출하지 않고,
+    # 대응하는 추출 CSV(NCH-0037)의 검색문서에 원본 시트·열·값을 보강한다.
+    for _resource_id, _record in _by_resource.items():
+        if str(_record.get("file_format", "")).upper() != "XLSX":
+            continue
+        _relative_path = str(_record.get("file_path", "")).strip()
+        _file_path = Path(__file__).resolve().parent / _relative_path if _relative_path else None
+        if not _file_path or not _file_path.exists():
+            continue
+        _target_doc = _csv_documents.get("NCH-0037")
+        if not _target_doc:
+            continue
+        _target_doc["search_text"] = (
+            str(_target_doc.get("search_text", ""))
+            + " " + _warehouse_text([_resource_id])
+        )
+        try:
+            _workbook = pd.read_excel(_file_path, sheet_name=None, dtype=str)
+            _workbook_parts = []
+            for _sheet_name, _frame in _workbook.items():
+                _workbook_parts.append(str(_sheet_name))
+                _workbook_parts.extend(map(str, _frame.columns))
+                _workbook_parts.extend(_frame.fillna("").astype(str).values.ravel().tolist())
+            _target_doc["text"] += " " + " ".join(_workbook_parts)
+        except Exception:
+            # XLSX 엔진이 없는 환경에서도 대응 CSV와 원본의 연계정보는 유지한다.
+            pass
+
     return _documents or []
-
-
 #--------------------------------------------------------
 # 6.04.01.01 | 검색사전 CSV 로더
 #--------------------------------------------------------
@@ -5402,7 +5473,10 @@ def _retirement_connection_search(query):
             if _count:
                 _base = min(_count, 4) * (7 if _term.lower() in _title.lower() else 2.2)
                 _multiplier = 1.0 if _kind == "원문" else (0.55 if _kind == "동의어" else 0.35)
-                _score += _base * _weight * _multiplier
+                # 평균·나이·연령은 여러 주제에 공통으로 등장하는 통계 보조어다.
+                # 구체적인 주제어보다 약하게 반영해 무관한 자료의 유입을 억제한다.
+                _generic_modifier = 0.22 if _kind == "원문" and _term in {"평균", "나이", "연령"} else 1.0
+                _score += _base * _weight * _multiplier * _generic_modifier
                 _matched.append(_term)
                 _match_kinds.add(_kind)
                 if _kind == "원문" and _term in _evidence_terms:
