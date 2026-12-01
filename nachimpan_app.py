@@ -3606,7 +3606,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
             },
             key="retirement_report_nta_lifecycle_chart",
         )
-        # [6.03.03.01] 공식 생애주기 그래프 범례의 테마별 글자 대비
+        # 공식 생애주기 그래프 범례의 테마별 글자 대비
         st.markdown("""
 <style>
 @media (prefers-color-scheme: light) {
