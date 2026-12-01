@@ -5258,7 +5258,11 @@ def _show_retirement_report_dialog():
             ]
             _related_titles = [
                 _by_resource[_rid].get("title", _rid)
-                for _rid in _related_ids if _rid in _by_resource
+                for _rid in _related_ids
+                if (
+                    _rid in _by_resource
+                    and _by_resource[_rid].get("resource_type") == "보고서"
+                )
             ]
             if _related_titles:
                 st.markdown("**연관 자료**")
