@@ -3112,6 +3112,131 @@ def _return_to_retirement_origin():
         st.query_params.clear()
 
 
+# 6.03.01 | 공통 — 공식 NTA 차트 빌더 함수
+#--------------------------------------------------------
+def build_official_nta_chart():
+    fig_official_nta = go.Figure()
+    official_ages = [0, 5, 10, 14, 17, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 61, 65, 70, 75, 80, 85]
+    official_income = [0, 0, 0, 0, 0, 3, 10, 18, 28, 27, 28, 38, 35, 39, 36, 26, 21, 14, 7, 2, 0.5, 0]
+    official_expense = [4, 5, 18, 20, 22, 15, 19, 18, 22, 20, 19, 23, 20, 24, 26, 23, 23, 25, 16, 11, 7, 5]
+    official_net_balance = [i - e for e, i in zip(official_expense, official_income)]
+
+    # 적자(양수)와 흑자(음수) 면적을 0선에서 분리하고,
+    # 부호가 바뀌는 지점은 두 곡선의 선형 교차점으로 보정합니다.
+    def _signed_area_segments(values, positive=True):
+        x_out, y_out = [], []
+        for idx in range(len(official_ages) - 1):
+            x0, x1 = official_ages[idx], official_ages[idx + 1]
+            y0, y1 = values[idx], values[idx + 1]
+            segment = None
+
+            if positive:
+                if y0 >= 0 and y1 >= 0:
+                    segment = ((x0, y0), (x1, y1))
+                elif y0 >= 0 and y1 < 0:
+                    cross_x = x0 + (x1 - x0) * y0 / (y0 - y1)
+                    segment = ((x0, y0), (cross_x, 0))
+                elif y0 < 0 and y1 >= 0:
+                    cross_x = x0 + (x1 - x0) * (-y0) / (y1 - y0)
+                    segment = ((cross_x, 0), (x1, y1))
+            else:
+                if y0 <= 0 and y1 <= 0:
+                    segment = ((x0, y0), (x1, y1))
+                elif y0 <= 0 and y1 > 0:
+                    cross_x = x0 + (x1 - x0) * (-y0) / (y1 - y0)
+                    segment = ((x0, y0), (cross_x, 0))
+                elif y0 > 0 and y1 <= 0:
+                    cross_x = x0 + (x1 - x0) * y0 / (y0 - y1)
+                    segment = ((cross_x, 0), (x1, y1))
+
+            if segment is None:
+                continue
+            (sx0, sy0), (sx1, sy1) = segment
+            if x_out and x_out[-1] is not None and abs(x_out[-1] - sx0) < 1e-9 and y_out[-1] == sy0:
+                x_out.append(sx1)
+                y_out.append(sy1)
+            else:
+                if x_out:
+                    x_out.append(None)
+                    y_out.append(None)
+                x_out.extend([sx0, sx1])
+                y_out.extend([sy0, sy1])
+        return x_out, y_out
+
+    surplus_x, surplus_y = _signed_area_segments(official_net_balance, positive=True)
+    deficit_x, deficit_y = _signed_area_segments(official_net_balance, positive=False)
+
+    fig_official_nta.add_trace(go.Scatter(
+        x=deficit_x, y=deficit_y, mode="lines",
+        line=dict(color="rgba(185, 85, 65, 0)", width=0),
+        fill="tozeroy", fillcolor="rgba(185, 85, 65, 0.34)",
+        name="생애주기 적자", legendrank=3,
+        hoverinfo="skip", connectgaps=False,
+    ))
+    fig_official_nta.add_trace(go.Scatter(
+        x=surplus_x, y=surplus_y, mode="lines",
+        line=dict(color="rgba(34, 139, 94, 0)", width=0),
+        fill="tozeroy", fillcolor="rgba(34, 139, 94, 0.34)",
+        name="생애주기 흑자", legendrank=4,
+        hoverinfo="skip", connectgaps=False,
+    ))
+    fig_official_nta.add_trace(go.Scatter(
+        x=official_ages, y=official_expense, mode="lines",
+        line=dict(color="#C65D4B", width=3, dash="dash"),
+        name="지출(소비)", legendrank=2,
+        hovertemplate="나이: %{x}세<br>지출(소비): <b>%{y:.1f}조 원</b><extra></extra>"
+    ))
+    fig_official_nta.add_trace(go.Scatter(
+        x=official_ages, y=official_income, mode="lines",
+        line=dict(color="#22A06B", width=3.5),
+        name="소득(노동소득)", legendrank=1,
+        hovertemplate="나이: %{x}세<br>소득(노동소득): <b>%{y:.1f}조 원</b><extra></extra>"
+    ))
+    fig_official_nta.add_hline(y=0, line_dash="solid", line_color="#475569", line_width=1.5)
+    fig_official_nta.add_vline(x=17, line_dash="dash", line_color="#94A3B8", line_width=1.5)
+    fig_official_nta.add_vline(x=65, line_dash="dash", line_color="#94A3B8", line_width=1.5)
+    fig_official_nta.add_annotation(x=8, y=50, text="유년층", showarrow=False, font=dict(size=12, color="#E2E8F0"), bgcolor="rgba(30, 41, 59, 0.8)", bordercolor="#475569")
+    fig_official_nta.add_annotation(x=41, y=50, text="노동연령층", showarrow=False, font=dict(size=12, color="#E2E8F0"), bgcolor="rgba(30, 41, 59, 0.8)", bordercolor="#475569")
+    fig_official_nta.add_annotation(x=75, y=50, text="노년층", showarrow=False, font=dict(size=12, color="#E2E8F0"), bgcolor="rgba(30, 41, 59, 0.8)", bordercolor="#475569")
+    fig_official_nta.add_annotation(x=12, y=-9.5, text="적자", showarrow=False, font=dict(size=13, color="#D98A78", weight="bold"))
+    fig_official_nta.add_annotation(x=45, y=7.8, text="흑자", showarrow=False, font=dict(size=13, color="#62C795", weight="bold"))
+    fig_official_nta.add_annotation(x=73, y=-4.5, text="적자", showarrow=False, font=dict(size=13, color="#D98A78", weight="bold"))
+
+    fig_official_nta.update_layout(
+        height=390,
+        margin=dict(l=20, r=20, t=45, b=80),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#E2E8F0", size=13),
+        xaxis=dict(
+            title=dict(text="연령 (세)", font=dict(size=13, color="#94A3B8")),
+            tickfont=dict(size=12, color="#94A3B8"),
+            gridcolor="rgba(100, 116, 139, 0.2)",
+            tickmode="linear", tick0=0, dtick=5,
+            range=[0, 85],
+            fixedrange=True
+        ),
+        yaxis=dict(
+            title=None,
+            tickfont=dict(size=12, color="#94A3B8"),
+            gridcolor="rgba(100, 116, 139, 0.2)",
+            range=[-22, 54],
+            fixedrange=True
+        ),
+        legend=dict(
+            orientation="h",
+            yanchor="top",
+            y=-0.28,
+            xanchor="center",
+            x=0.5,
+            font=dict(size=12, color="#F1F5F9"),
+            traceorder="normal"
+        ),
+        hovermode="x unified"
+    )
+    return fig_official_nta
+
+
 def _render_retirement_explorer_report(source_id):
     """은퇴 생활비 나침반에서 여는 보고서 본문을 팝업 안에 표시한다."""
     if source_id == "6050500-01":
@@ -3462,33 +3587,48 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
         #--------------------------------------------------------
     elif source_id == "6051700-00":
         st.markdown("""
-**국민이전계정(NTA)은 무엇을 보여주는가?**
+### 주요 분기점 세 곳
 
-국민이전계정은 연령별 소비와 노동소득의 차이를 측정하고, 그 차이를 공공·민간 이전과 자산 재배분이 어떻게 보완하는지 살펴보는 통계입니다. 한 해의 개인별 가계부가 아니라, 대한민국 전체 인구를 연령별 1인당 평균으로 환산한 세대 간 자원 흐름입니다.
+- **28세** - 적자에서 흑자로. 소득이 소비를 넘어선다.
+- **45세** - 최대 흑자. 소득과 소비의 차이가 1년에 **1,900만 원**.
+- **61세** - 흑자에서 적자로 재진입. 대부분 겪는 공통현상.
+""")
+        st.plotly_chart(
+            build_official_nta_chart(),
+            use_container_width=True,
+            config={
+                "displayModeBar": False,
+                "scrollZoom": False,
+                "doubleClick": False,
+                "showAxisDragHandles": False,
+            },
+            key="retirement_report_nta_lifecycle_chart",
+        )
+        st.caption("출처: 국가데이터처 「2024년 국민이전계정」(2026. 9. 17. 발표).")
+        st.markdown("""
+### 생애주기 흑자와 적자란?
 
-**2024년 기준 생애주기 세 분기점**
+- **생애주기 적자**는 소득보다 소비가 많은 시기입니다.
+- **생애주기 흑자**는 소비보다 소득이 많은 시기입니다.
 
-- **28세 — 생애 흑자 진입:** 이 연령부터 노동소득이 소비를 넘어섭니다.
-- **45세 — 최대 흑자 정점:** 1인당 연간 노동소득과 소비의 차이가 **1,932만 원**으로 가장 큽니다.
-- **61세 — 생애 적자 재진입:** 노동소득이 소비보다 작아지는 구간으로 다시 들어갑니다.
+2024년 사회 전체의 연령별 평균을 보면, 28세부터 60세까지는 노동소득이 소비보다 많습니다. 반대로 0세부터 27세까지와 61세 이후에는 소비가 노동소득보다 많습니다. 여기서 소득은 통계 기준에 따른 노동소득을 뜻합니다.
 
-따라서 28~60세는 연간 노동소득이 소비보다 큰 흑자 구간이며, 0~27세와 61세 이후는 소비가 노동소득보다 큰 적자 구간입니다. 이는 근로소득만으로 생애 전체의 소비를 충당하는 구조가 아니라, 세대 간 이전과 자산의 활용이 함께 작동한다는 점을 보여줍니다.
+### 세대 간 자원은 어떻게 이동하는가?
 
-**세대 간 자원은 어떻게 이동하는가?**
+어린 시기에는 스스로 벌어들이는 노동소득보다 소비가 많고, 경제활동이 활발한 시기에는 노동소득이 소비를 넘어섭니다. 노년기에 접어들면 다시 소비가 노동소득보다 커집니다. 이 흐름은 한 세대에서 끝나는 것이 아니라, 세대가 바뀌어도 반복해서 나타납니다.
 
-2024년 노동연령층(15~64세)에서는 공공·민간 이전을 합쳐 순유출이 발생했고, 유년층과 노년층은 순유입을 기록했습니다. 공공이전은 교육·보건·연금·사회보호 등을 통해, 민간이전은 가구 내 지원과 가구 간 이전 등을 통해 연령집단 사이의 자원을 연결합니다.
+이 과정에서 경제활동 연령층은 공공·민간 이전을 통해 유년층과 노년층의 소비를 뒷받침합니다. 공공이전은 교육·보건·연금·사회보호 등을 통해, 민간이전은 가구 안팎의 지원을 통해 이루어집니다. 한 세대가 다른 세대의 삶을 지탱하고, 다음 세대가 다시 그 역할을 이어가는 구조입니다.
 
-이 때문에 이 곡선의 ‘세대 계승’은 특정 가정의 상속이나 자녀에게 물려줄 재산을 뜻하지 않습니다. 사회 전체에서 한 세대가 다른 세대의 소비를 어떻게 뒷받침하는지를 나타내는 거시 통계입니다.
+따라서 여기서 말하는 **세대 계승**은 특정 가정의 상속이나 자녀에게 물려줄 재산을 뜻하지 않습니다. 세대가 바뀌어도 생애주기의 적자와 흑자, 그리고 세대 사이의 자원 이동이 반복되는 **구조적 계승**을 뜻합니다.
 
-**나침반에서 읽는 방법**
+### 읽을 때 기억할 점
 
-- 이 곡선은 전국민 1인당 평균 기준선입니다. 우리 가정의 소득·지출 곡선과 같은 의미로 읽지 않습니다.
-- 연간 흑자는 그 해의 노동소득이 소비보다 많다는 뜻이지, 그 금액이 실제 저축이나 순자산으로 남았다는 뜻은 아닙니다.
-- 누적 노동잉여 역시 실제 예금·투자자산 잔액이 아닙니다. 공적·사적 이전, 자산소득, 투자수익, 주택 등 자산의 취득·처분을 모두 반영한 개인의 자산곡선과 구분해야 합니다.
-- 따라서 이 통계는 개인의 은퇴 가능 시점을 직접 판정하는 도구가 아니라, 우리 가정의 생애주기를 사회 전체의 세대 간 흐름과 비교하는 참고선입니다.
+- 이 그래프는 대한민국 전체 인구를 연령별 1인당 평균으로 나타낸 사회적 기준선입니다. 우리 가정의 실제 소득·지출 곡선과는 구분해서 읽어야 합니다.
+- 한 해의 흑자는 그해 노동소득이 소비보다 많다는 뜻이지, 그 차액이 실제 저축이나 순자산으로 남았다는 뜻은 아닙니다.
+- 이 통계만으로 개인의 은퇴 가능 시점이나 특정 가정의 재정 상태를 판단할 수는 없습니다. 우리 가정의 생애주기를 사회 전체의 흐름과 비교하는 참고선으로 활용합니다.
 
 자료: 국가데이터처 「2024년 국민이전계정」(2026. 9. 17. 발표). [보도자료](https://mods.go.kr/board.es?act=view&bid=11898&list_no=447028&mid=a10301130100) · [원문 PDF](https://mods.go.kr/boardDownload.es?bid=11898&list_no=447028&seq=3)
-    """)
+""")
     elif source_id == "6051900-00":
         st.markdown("""
 **은퇴는 특정 나이에 모든 소득이 한꺼번에 사라지는 사건이 아닙니다.** 주된 일자리에서 물러나는 시점, 근로·사업소득이 줄거나 멈추는 시점, 연금과 다른 소득원이 시작되는 시점은 서로 다를 수 있습니다.
@@ -4975,6 +5115,65 @@ def _show_retirement_report_dialog():
                 )
             except Exception as _error:
                 st.error(f"CSV 읽기 오류: {_error}")
+
+    # [6.04.02.10.01] 자료별 검색 연결 메타정보 — 검색창고 원장과 자료보기 화면을 연결
+    _search_meta = {}
+    _search_meta_resource_id = str(_record.get("resource_id") or _resource_id or "").strip()
+    _search_meta_path = (
+        Path(__file__).resolve().parent
+        / "data" / "연관성" / "검색사전" / "검색창고_연계표.csv"
+    )
+    try:
+        if _search_meta_path.exists() and _search_meta_resource_id:
+            try:
+                _search_meta_frame = pd.read_csv(
+                    _search_meta_path, encoding="utf-8-sig", dtype=str
+                ).fillna("")
+            except UnicodeDecodeError:
+                _search_meta_frame = pd.read_csv(
+                    _search_meta_path, encoding="cp949", dtype=str
+                ).fillna("")
+            _search_meta_matches = _search_meta_frame[
+                _search_meta_frame["resource_id"].astype(str).str.strip()
+                == _search_meta_resource_id
+            ]
+            if not _search_meta_matches.empty:
+                _search_meta = _search_meta_matches.iloc[0].to_dict()
+    except Exception:
+        _search_meta = {}
+
+    st.markdown("### 검색 연결 정보")
+    st.caption("아래 표현은 이 자료를 연결창 검색엔진에서 찾고 관련 자료와 이어 주기 위한 정보입니다.")
+    if _search_meta:
+        with st.container(border=True):
+            for _field, _label in (
+                ("대표주제", "주제"),
+                ("핵심개념", "핵심 개념"),
+                ("검색표현", "연관 검색어"),
+                ("핵심수치", "핵심 수치"),
+            ):
+                _values = [
+                    _value.strip()
+                    for _value in str(_search_meta.get(_field, "")).split(";")
+                    if _value.strip()
+                ]
+                if _values:
+                    st.markdown(f"**{_label}**")
+                    st.caption(" · ".join(_values))
+            _related_ids = [
+                _value.strip()
+                for _value in str(_search_meta.get("연관자료ID", "")).split(";")
+                if _value.strip()
+            ]
+            _related_titles = [
+                _by_resource[_rid].get("title", _rid)
+                for _rid in _related_ids if _rid in _by_resource
+            ]
+            if _related_titles:
+                st.markdown("**연관 자료**")
+                st.caption(" · ".join(_related_titles))
+    else:
+        st.caption("이 자료에는 아직 검색 연결 정보가 등록되지 않았습니다.")
 
     st.markdown('<div class="retirement-connection-rail"></div>', unsafe_allow_html=True)
     st.divider()
@@ -8254,129 +8453,8 @@ elif selected_page == "인생의 사계절":
     winter_months = winter_years_exact * 12
 
 #--------------------------------------------------------
-# 6.03.01 | 공통 — 공식 NTA 차트 빌더 함수
-#--------------------------------------------------------
-    def build_official_nta_chart():
-        fig_official_nta = go.Figure()
-        official_ages = [0, 5, 10, 14, 17, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 61, 65, 70, 75, 80, 85]
-        official_income = [0, 0, 0, 0, 0, 3, 10, 18, 28, 27, 28, 38, 35, 39, 36, 26, 21, 14, 7, 2, 0.5, 0]
-        official_expense = [4, 5, 18, 20, 22, 15, 19, 18, 22, 20, 19, 23, 20, 24, 26, 23, 23, 25, 16, 11, 7, 5]
-        official_net_balance = [i - e for e, i in zip(official_expense, official_income)]
+# [6.03.01.00] 공식 생애주기 흑자·적자 그래프 공통 빌더는 파일 전역에서 재사용
 
-        # 적자(양수)와 흑자(음수) 면적을 0선에서 분리하고,
-        # 부호가 바뀌는 지점은 두 곡선의 선형 교차점으로 보정합니다.
-        def _signed_area_segments(values, positive=True):
-            x_out, y_out = [], []
-            for idx in range(len(official_ages) - 1):
-                x0, x1 = official_ages[idx], official_ages[idx + 1]
-                y0, y1 = values[idx], values[idx + 1]
-                segment = None
-
-                if positive:
-                    if y0 >= 0 and y1 >= 0:
-                        segment = ((x0, y0), (x1, y1))
-                    elif y0 >= 0 and y1 < 0:
-                        cross_x = x0 + (x1 - x0) * y0 / (y0 - y1)
-                        segment = ((x0, y0), (cross_x, 0))
-                    elif y0 < 0 and y1 >= 0:
-                        cross_x = x0 + (x1 - x0) * (-y0) / (y1 - y0)
-                        segment = ((cross_x, 0), (x1, y1))
-                else:
-                    if y0 <= 0 and y1 <= 0:
-                        segment = ((x0, y0), (x1, y1))
-                    elif y0 <= 0 and y1 > 0:
-                        cross_x = x0 + (x1 - x0) * (-y0) / (y1 - y0)
-                        segment = ((x0, y0), (cross_x, 0))
-                    elif y0 > 0 and y1 <= 0:
-                        cross_x = x0 + (x1 - x0) * y0 / (y0 - y1)
-                        segment = ((cross_x, 0), (x1, y1))
-
-                if segment is None:
-                    continue
-                (sx0, sy0), (sx1, sy1) = segment
-                if x_out and x_out[-1] is not None and abs(x_out[-1] - sx0) < 1e-9 and y_out[-1] == sy0:
-                    x_out.append(sx1)
-                    y_out.append(sy1)
-                else:
-                    if x_out:
-                        x_out.append(None)
-                        y_out.append(None)
-                    x_out.extend([sx0, sx1])
-                    y_out.extend([sy0, sy1])
-            return x_out, y_out
-
-        surplus_x, surplus_y = _signed_area_segments(official_net_balance, positive=True)
-        deficit_x, deficit_y = _signed_area_segments(official_net_balance, positive=False)
-
-        fig_official_nta.add_trace(go.Scatter(
-            x=deficit_x, y=deficit_y, mode="lines",
-            line=dict(color="rgba(185, 85, 65, 0)", width=0),
-            fill="tozeroy", fillcolor="rgba(185, 85, 65, 0.34)",
-            name="생애주기 적자", legendrank=3,
-            hoverinfo="skip", connectgaps=False,
-        ))
-        fig_official_nta.add_trace(go.Scatter(
-            x=surplus_x, y=surplus_y, mode="lines",
-            line=dict(color="rgba(34, 139, 94, 0)", width=0),
-            fill="tozeroy", fillcolor="rgba(34, 139, 94, 0.34)",
-            name="생애주기 흑자", legendrank=4,
-            hoverinfo="skip", connectgaps=False,
-        ))
-        fig_official_nta.add_trace(go.Scatter(
-            x=official_ages, y=official_expense, mode="lines",
-            line=dict(color="#C65D4B", width=3, dash="dash"),
-            name="지출(소비)", legendrank=2,
-            hovertemplate="나이: %{x}세<br>지출(소비): <b>%{y:.1f}조 원</b><extra></extra>"
-        ))
-        fig_official_nta.add_trace(go.Scatter(
-            x=official_ages, y=official_income, mode="lines",
-            line=dict(color="#22A06B", width=3.5),
-            name="소득(노동소득)", legendrank=1,
-            hovertemplate="나이: %{x}세<br>소득(노동소득): <b>%{y:.1f}조 원</b><extra></extra>"
-        ))
-        fig_official_nta.add_hline(y=0, line_dash="solid", line_color="#475569", line_width=1.5)
-        fig_official_nta.add_vline(x=17, line_dash="dash", line_color="#94A3B8", line_width=1.5)
-        fig_official_nta.add_vline(x=65, line_dash="dash", line_color="#94A3B8", line_width=1.5)
-        fig_official_nta.add_annotation(x=8, y=50, text="유년층", showarrow=False, font=dict(size=12, color="#E2E8F0"), bgcolor="rgba(30, 41, 59, 0.8)", bordercolor="#475569")
-        fig_official_nta.add_annotation(x=41, y=50, text="노동연령층", showarrow=False, font=dict(size=12, color="#E2E8F0"), bgcolor="rgba(30, 41, 59, 0.8)", bordercolor="#475569")
-        fig_official_nta.add_annotation(x=75, y=50, text="노년층", showarrow=False, font=dict(size=12, color="#E2E8F0"), bgcolor="rgba(30, 41, 59, 0.8)", bordercolor="#475569")
-        fig_official_nta.add_annotation(x=12, y=-9.5, text="적자", showarrow=False, font=dict(size=13, color="#D98A78", weight="bold"))
-        fig_official_nta.add_annotation(x=45, y=7.8, text="흑자", showarrow=False, font=dict(size=13, color="#62C795", weight="bold"))
-        fig_official_nta.add_annotation(x=73, y=-4.5, text="적자", showarrow=False, font=dict(size=13, color="#D98A78", weight="bold"))
-
-        fig_official_nta.update_layout(
-            height=390,
-            margin=dict(l=20, r=20, t=45, b=80),
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(color="#E2E8F0", size=13),
-            xaxis=dict(
-                title=dict(text="연령 (세)", font=dict(size=13, color="#94A3B8")),
-                tickfont=dict(size=12, color="#94A3B8"),
-                gridcolor="rgba(100, 116, 139, 0.2)",
-                tickmode="linear", tick0=0, dtick=5,
-                range=[0, 85],
-                fixedrange=True
-            ),
-            yaxis=dict(
-                title=None,
-                tickfont=dict(size=12, color="#94A3B8"),
-                gridcolor="rgba(100, 116, 139, 0.2)",
-                range=[-22, 54],
-                fixedrange=True
-            ),
-            legend=dict(
-                orientation="h",
-                yanchor="top",
-                y=-0.28,
-                xanchor="center",
-                x=0.5,
-                font=dict(size=12, color="#F1F5F9"),
-                traceorder="normal"
-            ),
-            hovermode="x unified"
-        )
-        return fig_official_nta
 
 #--------------------------------------------------------
 # 6.03.01.01 | 공통 — 공식 NTA 지표·차트 전체 렌더러
@@ -8387,9 +8465,9 @@ elif selected_page == "인생의 사계절":
             # 첫 번째 사례와 동일하게 제목과 나침반을 하나의 버튼 라벨로 구성한다.
             # 고급모드에서는 제목 끝에 나침반을 함께 표시하고, 두 요소가 하나의 클릭 영역을 공유한다.
             _nta_generational_title_clicked = st.button(
-                "세대 계승 생애주기 재정곡선" + (" 🧭" if is_adv else ""),
+                "한국인의 생애에서 흑자와 적자 구간은?" + (" 🧭" if is_adv else ""),
                 key="nta_generational_title_open",
-                help="세대 계승 생애주기 재정곡선 대표 보고서 보기",
+                help="한국인의 생애 흑자와 적자, 세대 간 자원 이동을 살펴보는 보고서 보기",
                 type="tertiary",
             )
 
