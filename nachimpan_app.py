@@ -3426,21 +3426,31 @@ def _render_retirement_explorer_report(source_id):
 
 전체 평균 주거자금은 **1억 9,292만 원(2015년 가격 기준)**입니다.
 
-| 자금 원천 | 금액 | 전체 주거자금 중 비중 |
-|---|---:|---:|
-| 부부 자기자금 | 6,716만 원 | 34.8% |
-| 양가 부모 지원 | 7,616만 원 | 39.5% |
-| 대출 | 4,960만 원 | 25.7% |
-| **전체** | **1억 9,292만 원** | **100.0%** |
+<table style="width:100%; border-collapse:collapse; margin:0.4rem 0 1rem;">
+<thead><tr>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:left;">자금원천</th>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:right;">금액</th>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:right;">비중</th>
+</tr></thead><tbody>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">부부 자기자금</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">6,716만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">34.8%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">양가 부모 지원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">7,616만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">39.5%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">대출</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">4,960만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">25.7%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; font-weight:700;">전체</td><td style="padding:0.5rem 0.65rem; text-align:right; font-weight:700;">1억 9,292만 원</td><td style="padding:0.5rem 0.65rem; text-align:right; font-weight:700;">100.0%</td></tr>
+</tbody></table>
 
 **네 가족 주체의 부담액**
 
-| 부담 주체 | 금액 | 전체 주거자금 대비 | 네 주체 비대출 자금 내 비중 |
-|---|---:|---:|---:|
-| 신랑 본인 | 4,850만 원 | 25.1% | 33.8% |
-| 신랑 부모 | 6,198만 원 | 32.1% | 43.2% |
-| 신부 본인 | 1,866만 원 | 9.7% | 13.0% |
-| 신부 부모 | 1,418만 원 | 7.3% | 9.9% |
+<table style="width:100%; border-collapse:collapse; margin:0.4rem 0 1rem;">
+<thead><tr>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:left;">주체</th>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:right;">금액</th>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:right;">비중</th>
+</tr></thead><tbody>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">신랑 본인</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">4,850만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">25.1%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">신랑 부모</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">6,198만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">32.1%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">신부 본인</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">1,866만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">9.7%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem;">신부 부모</td><td style="padding:0.5rem 0.65rem; text-align:right;">1,418만 원</td><td style="padding:0.5rem 0.65rem; text-align:right;">7.3%</td></tr>
+</tbody></table>
 
 네 주체의 비대출 자금 합계는 1억 4,332만 원입니다. 이 금액 안에서 신랑 본인과 신랑 부모의 몫은 **77.1%**, 신부 본인과 신부 부모의 몫은 **22.9%**입니다. 전체 주거자금에는 대출 4,960만 원(25.7%)도 별도로 포함됩니다.
 
@@ -12095,21 +12105,31 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 
 전체 평균 주거자금은 **1억 9,292만 원(2015년 가격 기준)**입니다.
 
-| 자금 원천 | 금액 | 전체 주거자금 중 비중 |
-|---|---:|---:|
-| 부부 자기자금 | 6,716만 원 | 34.8% |
-| 양가 부모 지원 | 7,616만 원 | 39.5% |
-| 대출 | 4,960만 원 | 25.7% |
-| **전체** | **1억 9,292만 원** | **100.0%** |
+<table style="width:100%; border-collapse:collapse; margin:0.4rem 0 1rem;">
+<thead><tr>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:left;">자금원천</th>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:right;">금액</th>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:right;">비중</th>
+</tr></thead><tbody>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">부부 자기자금</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">6,716만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">34.8%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">양가 부모 지원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">7,616만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">39.5%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">대출</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">4,960만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">25.7%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; font-weight:700;">전체</td><td style="padding:0.5rem 0.65rem; text-align:right; font-weight:700;">1억 9,292만 원</td><td style="padding:0.5rem 0.65rem; text-align:right; font-weight:700;">100.0%</td></tr>
+</tbody></table>
 
 **네 가족 주체의 부담액**
 
-| 부담 주체 | 금액 | 전체 주거자금 대비 | 네 주체 비대출 자금 내 비중 |
-|---|---:|---:|---:|
-| 신랑 본인 | 4,850만 원 | 25.1% | 33.8% |
-| 신랑 부모 | 6,198만 원 | 32.1% | 43.2% |
-| 신부 본인 | 1,866만 원 | 9.7% | 13.0% |
-| 신부 부모 | 1,418만 원 | 7.3% | 9.9% |
+<table style="width:100%; border-collapse:collapse; margin:0.4rem 0 1rem;">
+<thead><tr>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:left;">주체</th>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:right;">금액</th>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:right;">비중</th>
+</tr></thead><tbody>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">신랑 본인</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">4,850만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">25.1%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">신랑 부모</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">6,198만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">32.1%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">신부 본인</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">1,866만 원</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right;">9.7%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem;">신부 부모</td><td style="padding:0.5rem 0.65rem; text-align:right;">1,418만 원</td><td style="padding:0.5rem 0.65rem; text-align:right;">7.3%</td></tr>
+</tbody></table>
 
 네 주체의 비대출 자금 합계는 1억 4,332만 원입니다. 이 금액 안에서 신랑 본인과 신랑 부모의 몫은 **77.1%**, 신부 본인과 신부 부모의 몫은 **22.9%**입니다. 전체 주거자금에는 대출 4,960만 원(25.7%)도 별도로 포함됩니다.
 
