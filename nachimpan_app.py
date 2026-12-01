@@ -5035,6 +5035,9 @@ def _retirement_connection_search_index():
         _tree = ast.parse(textwrap.dedent(inspect.getsource(_render_retirement_explorer_report)))
         def _collect_report_branches(_nodes):
             for _node in _nodes:
+                if isinstance(_node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    _collect_report_branches(_node.body)
+                    continue
                 if isinstance(_node, ast.If):
                     _source_key = None
                     if isinstance(_node.test, ast.Compare) and isinstance(_node.test.left, ast.Name) and _node.test.left.id == "source_id":
@@ -5061,6 +5064,57 @@ def _retirement_connection_search_index():
                 "title": _record.get("title", ""), "label": _record.get("display_label", ""),
                 "kind": "보고서", "text": "",
             })
+
+    # 자료별 검색창고 연계표를 본문과 분리된 검색 필드로 연결한다.
+    # 화면에 표시하는 보고서 본문이나 핵심 요약은 변경하지 않는다.
+    _warehouse_path = (
+        Path(__file__).resolve().parent
+        / "data" / "연관성" / "검색사전" / "검색창고_연계표.csv"
+    )
+    if _warehouse_path.exists():
+        try:
+            try:
+                _warehouse_frame = pd.read_csv(
+                    _warehouse_path, encoding="utf-8-sig", dtype=str
+                ).fillna("")
+            except UnicodeDecodeError:
+                _warehouse_frame = pd.read_csv(
+                    _warehouse_path, encoding="cp949", dtype=str
+                ).fillna("")
+            for _warehouse_row in _warehouse_frame.to_dict("records"):
+                _resource_id = str(_warehouse_row.get("resource_id", "")).strip()
+                _record = _by_resource.get(_resource_id)
+                if not _record:
+                    continue
+                _source_id = str(_record.get("source_id", "")).strip()
+                _doc = next(
+                    (
+                        _item for _item in _documents
+                        if _source_id and _item.get("source_id") == _source_id
+                    ),
+                    None,
+                )
+                if not _doc and _resource_id:
+                    _doc = next(
+                        (
+                            _item for _item in _documents
+                            if _item.get("resource_id") == _resource_id
+                        ),
+                        None,
+                    )
+                if not _doc:
+                    continue
+                _warehouse_fields = (
+                    "대표주제", "핵심개념", "검색표현", "핵심수치"
+                )
+                _doc["search_text"] = " ".join(
+                    str(_warehouse_row.get(_field, "")).replace(";", " ")
+                    for _field in _warehouse_fields
+                )
+                _doc["search_warehouse_id"] = _resource_id
+        except Exception:
+            # 연계표가 없거나 읽히지 않아도 기존 검색은 계속 작동한다.
+            pass
 
     for _resource_id, _record in _by_resource.items():
         if str(_record.get("file_format", "")).upper() != "CSV":
@@ -5333,7 +5387,8 @@ def _retirement_connection_search(query):
     for _doc in _documents:
         _title = str(_doc.get("title", ""))
         _body = str(_doc.get("text", ""))
-        _haystack = (_title + " " + _body).lower()
+        _search_text = str(_doc.get("search_text", ""))
+        _haystack = (_title + " " + _body + " " + _search_text).lower()
         _score = 0.0
         _matched = []
         _match_kinds = set()
