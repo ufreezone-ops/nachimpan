@@ -1682,179 +1682,178 @@ if st.session_state.get("_invite_mode", False) and st.session_state.get("_invite
     st.rerun()
 
 
-# [4.01.01.01] 초대 방문자는 정식 입장 전 프로필 사이드바를 렌더링하지 않는다.
-if not st.session_state.get("_invite_mode", False):
-    with st.sidebar:
-        st.markdown(f"""
-    <div style="background: rgba(30, 41, 59, 0.4); border: 1px solid #334155; border-radius: 10px; padding: 12px 14px; text-align: center; margin: 8px 0 6px 0;">
-    <div style="font-size: 11.5px; color: #94a3b8; font-weight: 600; letter-spacing: 0.04em;">익명 진단 고유번호</div>
-    <div style="font-size: 20px; font-weight: 750; color: #cbd5e1; letter-spacing: 1px; margin-top: 3px;">{st.session_state.anonymous_id}</div>
-    </div>
-    """, unsafe_allow_html=True)
+# [4.01.01.01] 초대 방문자도 일반 방문자와 동일한 전체 사이드바를 사용한다.
+with st.sidebar:
+    st.markdown(f"""
+<div style="background: rgba(30, 41, 59, 0.4); border: 1px solid #334155; border-radius: 10px; padding: 12px 14px; text-align: center; margin: 8px 0 6px 0;">
+<div style="font-size: 11.5px; color: #94a3b8; font-weight: 600; letter-spacing: 0.04em;">익명 진단 고유번호</div>
+<div style="font-size: 20px; font-weight: 750; color: #cbd5e1; letter-spacing: 1px; margin-top: 3px;">{st.session_state.anonymous_id}</div>
+</div>
+""", unsafe_allow_html=True)
 
-        # 고유번호 바로 아래에 일회성 세션 안내 문구 배치
-        st.caption("※ 일회성 안전 세션입니다.")
-        st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
+    # 고유번호 바로 아래에 일회성 세션 안내 문구 배치
+    st.caption("※ 일회성 안전 세션입니다.")
+    st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
 
-        # 인터뷰어 체험용 2대 대표 사례 버튼 (상단 인터뷰어 영역)
-        st.markdown("<div style='font-size: 13.5px; font-weight: 700; color: #94A3B8; margin-bottom: 6px;'>체험용 대표 사례</div>", unsafe_allow_html=True)
-        c_btn1, c_btn2 = st.columns(2)
-        
-        def apply_case_payload(case_dict, case_id=None):
-            # 1. 보존해야 할 시스템 핵심 키 목록
-            SYSTEM_KEEP_KEYS = {
-                "anonymous_id", "started", "advanced_mode",
-                "_invite_mode", "_invite_route_params", "_invite_route_applied",
-                "_invite_region", "_invite_error",
-            }
+    # 인터뷰어 체험용 2대 대표 사례 버튼 (상단 인터뷰어 영역)
+    st.markdown("<div style='font-size: 13.5px; font-weight: 700; color: #94A3B8; margin-bottom: 6px;'>체험용 대표 사례</div>", unsafe_allow_html=True)
+    c_btn1, c_btn2 = st.columns(2)
+    
+    def apply_case_payload(case_dict, case_id=None):
+        # 1. 보존해야 할 시스템 핵심 키 목록
+        SYSTEM_KEEP_KEYS = {
+            "anonymous_id", "started", "advanced_mode",
+            "_invite_mode", "_invite_route_params", "_invite_route_applied",
+            "_invite_region", "_invite_error",
+        }
 
-            # 2. 시스템 키를 제외한 세션 내 모든 잔여 위젯/데이터 완벽 초기화 (Flush)
-            #    pills_* 전체, 주거 선택 위젯, 가족 확인 상태, AI 연금/가족 검토 임시 상태도 함께 제거
-            keys_to_clear = [k for k in list(st.session_state.keys()) if k not in SYSTEM_KEEP_KEYS]
-            for k in keys_to_clear:
-                st.session_state.pop(k, None)
+        # 2. 시스템 키를 제외한 세션 내 모든 잔여 위젯/데이터 완벽 초기화 (Flush)
+        #    pills_* 전체, 주거 선택 위젯, 가족 확인 상태, AI 연금/가족 검토 임시 상태도 함께 제거
+        keys_to_clear = [k for k in list(st.session_state.keys()) if k not in SYSTEM_KEEP_KEYS]
+        for k in keys_to_clear:
+            st.session_state.pop(k, None)
 
-            # 3. 새로운 대표 사례 데이터 주입
-            for k, v in case_dict.items():
-                st.session_state[k] = v
-            st.session_state["_representative_case_id"] = case_id
+        # 3. 새로운 대표 사례 데이터 주입
+        for k, v in case_dict.items():
+            st.session_state[k] = v
+        st.session_state["_representative_case_id"] = case_id
 
-            # 4. Streamlit Pills 및 Selectbox 위젯 키 명시적 강제 바인딩
-            if "gender" in case_dict: st.session_state["pills_gender"] = case_dict["gender"]
-            if "job_form" in case_dict: st.session_state["pills_job_self"] = case_dict["job_form"]
-            if "career_stage" in case_dict: st.session_state["pills_career_stage"] = case_dict["career_stage"]
-            if "job_spouse_form" in case_dict: st.session_state["pills_job_spouse"] = case_dict["job_spouse_form"]
-            if "child_count" in case_dict: st.session_state["child_count_select_direct"] = case_dict["child_count"]
-            if "housing_region" in case_dict:
-                st.session_state["housing_region_select"] = case_dict["housing_region"]
-            # 구버전 저장 사례에는 현재 주거지역이 없을 수 있으므로 기존 지역값을 우선 승계
-            if "residence_region" not in st.session_state:
-                st.session_state["residence_region"] = case_dict.get(
-                    "housing_region", "지역 선택"
-                )
-
-            # 가족 계획 데이터가 모두 포함된 사례만 입력 완료 상태로 시작
-            st.session_state["family_info_checked"] = all(
-                key in case_dict for key in ("marriage_plan", "child_plan", "housing_plan")
+        # 4. Streamlit Pills 및 Selectbox 위젯 키 명시적 강제 바인딩
+        if "gender" in case_dict: st.session_state["pills_gender"] = case_dict["gender"]
+        if "job_form" in case_dict: st.session_state["pills_job_self"] = case_dict["job_form"]
+        if "career_stage" in case_dict: st.session_state["pills_career_stage"] = case_dict["career_stage"]
+        if "job_spouse_form" in case_dict: st.session_state["pills_job_spouse"] = case_dict["job_spouse_form"]
+        if "child_count" in case_dict: st.session_state["child_count_select_direct"] = case_dict["child_count"]
+        if "housing_region" in case_dict:
+            st.session_state["housing_region_select"] = case_dict["housing_region"]
+        # 구버전 저장 사례에는 현재 주거지역이 없을 수 있으므로 기존 지역값을 우선 승계
+        if "residence_region" not in st.session_state:
+            st.session_state["residence_region"] = case_dict.get(
+                "housing_region", "지역 선택"
             )
+
+        # 가족 계획 데이터가 모두 포함된 사례만 입력 완료 상태로 시작
+        st.session_state["family_info_checked"] = all(
+            key in case_dict for key in ("marriage_plan", "child_plan", "housing_plan")
+        )
+
+        st.session_state["started"] = True
+        st.session_state["answers"] = {}
+        st.session_state["advanced_mode"] = True
+        st.session_state["_pending_nav"] = "우리집 가계부"
+
+    with c_btn1:
+        if st.button("32세 여성", key="btn_case_32", use_container_width=True, help="미혼 / 직장 4년차 / 결혼·출산 준비"):
+            apply_case_payload(INTERVIEWER_CASES["case_32_female"], "case_32_female")
+            st.rerun()
+    with c_btn2:
+        if st.button("45세 여성", key="btn_case_45", use_container_width=True, help="기혼 / 경단 후 재취업 / 자녀 15세"):
+            apply_case_payload(INTERVIEWER_CASES["case_45_female"], "case_45_female")
+            st.rerun()
+
+    st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
+
+    if st.session_state.started:
+        st.markdown("#### 나의 기본 정보")
+        st.markdown(f"**나의 이름/별칭:** {st.session_state.get('person_name','')}")
+        st.markdown(f"**나의 나이:** {st.session_state.get('person_age','')}세")
+        st.markdown(f"**지역:** {st.session_state.get('residence_region', '미입력')}")
+
+        q_self = active_quadrant(st.session_state.get("job_form", ""))
+        q_spouse = active_quadrant(st.session_state.get("job_spouse_form", ""))
+        types_desc = []
+        if q_self: types_desc.append(f"나({q_self})")
+        if q_spouse: types_desc.append(f"배우자({q_spouse})")
+        dual_income_str = " + ".join(types_desc) if types_desc else "아직 미선택"
+        st.markdown(f"**우리집 소득 형태:** {dual_income_str}")
+
+    st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
+    
+    # [사이드바 모드 전환 버튼]
+    is_currently_adv = st.session_state.get("advanced_mode", False)
+    mode_btn_label = "🌿 기본 모드로 전환" if is_currently_adv else "🧭 고급 모드로 전환"
+    if st.button(mode_btn_label, key="sidebar_mode_toggle_btn", use_container_width=True):
+        st.session_state.advanced_mode = not is_currently_adv
+        st.rerun()
+
+    # 모드 전환 버튼 바로 아래로 이동한 '화면 새로고침' 버튼
+    if st.button("↻ 화면 새로고침", key="sidebar_screen_refresh", use_container_width=True):
+        st.rerun()
+
+#--------------------------------------------------------
+# 4.01.02 | 개발용 테스트 메뉴 (사례 저장/불러오기)
+#--------------------------------------------------------
+_dev_enabled = st.secrets.get("DEV_MODE", False)
+
+# [4.01.02.01] 초대 방문자에게 개발자 사이드바 메뉴를 노출하지 않는다.
+if _dev_enabled:
+    with st.sidebar:
+        st.divider()
+        st.markdown("### 🧪 개발자 영역")
+
+
+        _cases = get_test_cases()
+        _all_names = list(_cases.keys())
+
+        _search_kw = st.text_input(
+            "🔍 사례 검색 (이름 또는 키워드)",
+            placeholder="예: 여성, 혜림, 30대...",
+            key="dev_search_keyword",
+            label_visibility="visible"
+        ).strip()
+
+        if _search_kw:
+            _filtered_names = [n for n in _all_names if _search_kw.lower() in n.lower()]
+            if not _filtered_names:
+                st.caption("검색 결과가 없습니다.")
+                _filtered_names = _all_names
+        else:
+            _filtered_names = _all_names
+
+        _selected_case = st.selectbox(
+            f"불러올 사례 (총 {len(_all_names)}개 중 {len(_filtered_names)}개)",
+            _filtered_names,
+            key="dev_case_selector",
+        )
+
+        if st.button("📂 사례 불러오기", use_container_width=True):
+            _data = dict(_cases[_selected_case])
+
+            # 인터뷰어 대표 사례와 동일한 전체 초기화·위젯 재주입 경로 사용
+            apply_case_payload(_data)
 
             st.session_state["started"] = True
             st.session_state["answers"] = {}
-            st.session_state["advanced_mode"] = True
+            st.session_state["anonymous_id"] = f"#DEV-{random.randint(100, 999)}"
+            st.session_state["active_navigation_default"] = "우리집 가계부"
+            st.session_state["active_navigation_key"] = "main_navigation"
             st.session_state["_pending_nav"] = "우리집 가계부"
-
-        with c_btn1:
-            if st.button("32세 여성", key="btn_case_32", use_container_width=True, help="미혼 / 직장 4년차 / 결혼·출산 준비"):
-                apply_case_payload(INTERVIEWER_CASES["case_32_female"], "case_32_female")
-                st.rerun()
-        with c_btn2:
-            if st.button("45세 여성", key="btn_case_45", use_container_width=True, help="기혼 / 경단 후 재취업 / 자녀 15세"):
-                apply_case_payload(INTERVIEWER_CASES["case_45_female"], "case_45_female")
-                st.rerun()
-
-        st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
-
-        if st.session_state.started:
-            st.markdown("#### 나의 기본 정보")
-            st.markdown(f"**나의 이름/별칭:** {st.session_state.get('person_name','')}")
-            st.markdown(f"**나의 나이:** {st.session_state.get('person_age','')}세")
-            st.markdown(f"**지역:** {st.session_state.get('residence_region', '미입력')}")
-
-            q_self = active_quadrant(st.session_state.get("job_form", ""))
-            q_spouse = active_quadrant(st.session_state.get("job_spouse_form", ""))
-            types_desc = []
-            if q_self: types_desc.append(f"나({q_self})")
-            if q_spouse: types_desc.append(f"배우자({q_spouse})")
-            dual_income_str = " + ".join(types_desc) if types_desc else "아직 미선택"
-            st.markdown(f"**우리집 소득 형태:** {dual_income_str}")
-
-        st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
-        
-        # [사이드바 모드 전환 버튼]
-        is_currently_adv = st.session_state.get("advanced_mode", False)
-        mode_btn_label = "🌿 기본 모드로 전환" if is_currently_adv else "🧭 고급 모드로 전환"
-        if st.button(mode_btn_label, key="sidebar_mode_toggle_btn", use_container_width=True):
-            st.session_state.advanced_mode = not is_currently_adv
+            st.session_state["_dev_loaded_notice"] = _selected_case
             st.rerun()
 
-        # 모드 전환 버튼 바로 아래로 이동한 '화면 새로고침' 버튼
-        if st.button("↻ 화면 새로고침", key="sidebar_screen_refresh", use_container_width=True):
-            st.rerun()
+        st.divider()
+        st.markdown("#### 💾 현재 사례 저장")
+        _save_name = st.text_input(
+            "저장할 별칭",
+            placeholder="예: 인터뷰 사례 01",
+            key="dev_save_case_name",
+        )
 
-    #--------------------------------------------------------
-    # 4.01.02 | 개발용 테스트 메뉴 (사례 저장/불러오기)
-    #--------------------------------------------------------
-    _dev_enabled = st.secrets.get("DEV_MODE", False)
-
-    # [4.01.02.01] 초대 방문자에게 개발자 사이드바 메뉴를 노출하지 않는다.
-    if _dev_enabled and not st.session_state.get("_invite_mode", False):
-        with st.sidebar:
-            st.divider()
-            st.markdown("### 🧪 개발자 영역")
-
-
-            _cases = get_test_cases()
-            _all_names = list(_cases.keys())
-
-            _search_kw = st.text_input(
-                "🔍 사례 검색 (이름 또는 키워드)",
-                placeholder="예: 여성, 혜림, 30대...",
-                key="dev_search_keyword",
-                label_visibility="visible"
-            ).strip()
-
-            if _search_kw:
-                _filtered_names = [n for n in _all_names if _search_kw.lower() in n.lower()]
-                if not _filtered_names:
-                    st.caption("검색 결과가 없습니다.")
-                    _filtered_names = _all_names
-            else:
-                _filtered_names = _all_names
-
-            _selected_case = st.selectbox(
-                f"불러올 사례 (총 {len(_all_names)}개 중 {len(_filtered_names)}개)",
-                _filtered_names,
-                key="dev_case_selector",
-            )
-
-            if st.button("📂 사례 불러오기", use_container_width=True):
-                _data = dict(_cases[_selected_case])
-
-                # 인터뷰어 대표 사례와 동일한 전체 초기화·위젯 재주입 경로 사용
-                apply_case_payload(_data)
-
-                st.session_state["started"] = True
-                st.session_state["answers"] = {}
-                st.session_state["anonymous_id"] = f"#DEV-{random.randint(100, 999)}"
-                st.session_state["active_navigation_default"] = "우리집 가계부"
-                st.session_state["active_navigation_key"] = "main_navigation"
-                st.session_state["_pending_nav"] = "우리집 가계부"
-                st.session_state["_dev_loaded_notice"] = _selected_case
+        if st.button(
+            "☁️ Google Sheets에 저장",
+            use_container_width=True,
+            disabled=not st.session_state.get("started", False)
+            or not _save_name.strip(),
+        ):
+            try:
+                save_test_case(_save_name.strip())
+                st.success(f"'{_save_name.strip()}' 사례를 저장했습니다.")
                 st.rerun()
-
-            st.divider()
-            st.markdown("#### 💾 현재 사례 저장")
-            _save_name = st.text_input(
-                "저장할 별칭",
-                placeholder="예: 인터뷰 사례 01",
-                key="dev_save_case_name",
-            )
-
-            if st.button(
-                "☁️ Google Sheets에 저장",
-                use_container_width=True,
-                disabled=not st.session_state.get("started", False)
-                or not _save_name.strip(),
-            ):
-                try:
-                    save_test_case(_save_name.strip())
-                    st.success(f"'{_save_name.strip()}' 사례를 저장했습니다.")
-                    st.rerun()
-                except Exception as e:
-                    st.error(
-                        "저장에 실패했습니다. Google Sheets 연결과 "
-                        f"권한을 확인해 주세요. ({type(e).__name__}: {e})"
-                    )
+            except Exception as e:
+                st.error(
+                    "저장에 실패했습니다. Google Sheets 연결과 "
+                    f"권한을 확인해 주세요. ({type(e).__name__}: {e})"
+                )
 
 
 ########################################################## 4.02 | 첫 진입 표지 및 인라인 시작 바##########################################################--------------------------------------------------------
