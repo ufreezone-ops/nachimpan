@@ -5309,6 +5309,12 @@ def _retirement_connection_search(query):
     _qa_evidence = {}
     _qa_coverage = {}
     _query_compact = re.sub(r"[^가-힣A-Za-z0-9]", "", _query).lower()
+    # 질문에 구체적인 주제가 있으면 평균·나이·연령 같은 보조어만 일치한 자료는 제외한다.
+    # '평균 나이'처럼 주제어가 없는 질문은 기존처럼 통계 보조어로 검색할 수 있다.
+    _query_topic_terms = [
+        _term for _term in _terms.get("base", _direct_terms)
+        if _term not in {"평균", "나이", "연령"}
+    ]
 
     def _compact_text(_value):
         return re.sub(r"[^가-힣A-Za-z0-9]", "", str(_value or "")).lower()
@@ -5511,6 +5517,14 @@ def _retirement_connection_search(query):
         if _query_compact and _query_compact in re.sub(r"[^가-힣A-Za-z0-9]", "", _haystack).lower():
             _score += 12.0
             _match_kinds.add("문구일치")
+
+        # 구체적인 질문 주제가 있으면 그 주제 또는 QA 연결이 없는 일반 통계 자료는 걸러낸다.
+        if (
+            _query_topic_terms
+            and not any(_term in _matched for _term in _query_topic_terms)
+            and not _qa_strength
+        ):
+            continue
 
         if _score <= 0:
             continue
