@@ -3438,7 +3438,7 @@ def _render_retirement_explorer_report(source_id):
 <tr><td style="padding:0.5rem 0.65rem; font-weight:700;">전체</td><td style="padding:0.5rem 0.65rem; text-align:right; font-weight:700;">1억 9,292만 원</td><td style="padding:0.5rem 0.65rem; text-align:right; font-weight:700;">100.0%</td></tr>
 </tbody></table>
 
-**네 가족 주체의 부담액**
+**네 가족 주체의 부담액 및 대출**
 
 <table style="width:100%; border-collapse:collapse; margin:0.4rem 0 1rem;">
 <thead><tr>
@@ -3473,7 +3473,7 @@ def _render_retirement_explorer_report(source_id):
 
 ### ② 신혼집 외 결혼비용 — 신랑 측과 신부 측의 부담은 비교적 비슷함
 
-여기에는 혼수 등 내구소비재, 신혼여행, 결혼식 비용 등이 포함됩니다. 표 3-10의 신랑 측·신부 측 금액과 각 측 내부의 부담 구성을 함께 봅니다.
+여기에는 혼수 등 내구소비재, 신혼여행, 결혼식 비용 등이 포함됩니다. 표 3-10의 신랑 측과 신부 측 부담 총액을 비교합니다.
 
 <table style="width:100%; border-collapse:collapse; margin:0.4rem 0 1rem;">
 <thead><tr>
@@ -3490,8 +3490,7 @@ def _render_retirement_explorer_report(source_id):
 
 **읽을 때 기억할 점**
 
-- 신혼집 주거자금은 네 가족 주체의 부담액과 대출을 구분해 확인할 수 있습니다.
-- 신혼집 외 비용은 신랑 측 3,732만 원, 신부 측 3,489만 원으로 큰 차이가 나타나지 않았습니다. 각 측 내부에서는 본인과 부모가 대체로 절반씩 부담했습니다.
+- 신혼집 외 결혼비용은 신랑 측과 신부 측이 거의 절반씩 부담한 것으로 나타납니다.
 - 이는 조사에 참여한 신혼부부의 평균적 경향입니다. 모든 가정이 같은 비율로 부담하거나 부모 지원을 받는다는 뜻은 아닙니다.
 
 **나침반 적용 원칙 — 자녀 성별을 묻지 않는 평균 지원액**
@@ -12128,7 +12127,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 <tr><td style="padding:0.5rem 0.65rem; font-weight:700;">전체</td><td style="padding:0.5rem 0.65rem; text-align:right; font-weight:700;">1억 9,292만 원</td><td style="padding:0.5rem 0.65rem; text-align:right; font-weight:700;">100.0%</td></tr>
 </tbody></table>
 
-**네 가족 주체의 부담액**
+**네 가족 주체의 부담액 및 대출**
 
 <table style="width:100%; border-collapse:collapse; margin:0.4rem 0 1rem;">
 <thead><tr>
@@ -12163,7 +12162,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 
 ### ② 신혼집 외 결혼비용 — 신랑 측과 신부 측의 부담은 비교적 비슷함
 
-여기에는 혼수 등 내구소비재, 신혼여행, 결혼식 비용 등이 포함됩니다. 표 3-10의 신랑 측·신부 측 금액과 각 측 내부의 부담 구성을 함께 봅니다.
+여기에는 혼수 등 내구소비재, 신혼여행, 결혼식 비용 등이 포함됩니다. 표 3-10의 신랑 측과 신부 측 부담 총액을 비교합니다.
 
 <table style="width:100%; border-collapse:collapse; margin:0.4rem 0 1rem;">
 <thead><tr>
@@ -12180,8 +12179,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 
 **읽을 때 기억할 점**
 
-- 신혼집 주거자금은 네 가족 주체의 부담액과 대출을 구분해 확인할 수 있습니다.
-- 신혼집 외 비용은 신랑 측 3,732만 원, 신부 측 3,489만 원으로 큰 차이가 나타나지 않았습니다. 각 측 내부에서는 본인과 부모가 대체로 절반씩 부담했습니다.
+- 신혼집 외 결혼비용은 신랑 측과 신부 측이 거의 절반씩 부담한 것으로 나타납니다.
 - 이는 조사에 참여한 신혼부부의 평균적 경향입니다. 모든 가정이 같은 비율로 부담하거나 부모 지원을 받는다는 뜻은 아닙니다.
 
 **나침반 적용 원칙 — 자녀 성별을 묻지 않는 평균 지원액**
