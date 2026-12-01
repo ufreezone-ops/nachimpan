@@ -3229,7 +3229,8 @@ def build_official_nta_chart():
             y=-0.28,
             xanchor="center",
             x=0.5,
-            font=dict(size=12, color="#F1F5F9"),
+            font=dict(size=12, color="#FFFFFF"),
+            bgcolor="rgba(15, 23, 42, 0.42)",
             traceorder="normal"
         ),
         hovermode="x unified"
@@ -3604,7 +3605,6 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
             },
             key="retirement_report_nta_lifecycle_chart",
         )
-        st.caption("출처: 국가데이터처 「2024년 국민이전계정」(2026. 9. 17. 발표).")
         st.markdown("""
 ### 생애주기 흑자와 적자란?
 
@@ -5176,7 +5176,6 @@ def _show_retirement_report_dialog():
         st.caption("이 자료에는 아직 검색 연결 정보가 등록되지 않았습니다.")
 
     st.markdown('<div class="retirement-connection-rail"></div>', unsafe_allow_html=True)
-    st.divider()
     # [6.04.02.11] 자료보기 창 하단 3버튼 — 닫기·연결·초대
     with st.container(key="retirement-report-connection-cta"):
         _close_col, _connect_col, _invite_col = st.columns([1, 1, 1], gap="small")
