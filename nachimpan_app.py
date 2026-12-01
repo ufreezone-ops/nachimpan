@@ -3230,7 +3230,7 @@ def build_official_nta_chart():
             y=-0.28,
             xanchor="center",
             x=0.5,
-            font=dict(size=12, color="#000000"),
+            font=dict(size=12, color="#64748B"),
             bgcolor="rgba(0,0,0,0)",
             traceorder="normal"
         ),
@@ -3606,6 +3606,21 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
             },
             key="retirement_report_nta_lifecycle_chart",
         )
+        # [6.03.03.01] 공식 생애주기 그래프 범례의 테마별 글자 대비
+        st.markdown("""
+<style>
+@media (prefers-color-scheme: light) {
+    .st-key-retirement_report_nta_lifecycle_chart .legendtext {
+        fill: #64748B !important;
+    }
+}
+@media (prefers-color-scheme: dark) {
+    .st-key-retirement_report_nta_lifecycle_chart .legendtext {
+        fill: #94A3B8 !important;
+    }
+}
+</style>
+""", unsafe_allow_html=True)
         st.markdown("""
 ### 생애주기 흑자와 적자란?
 
