@@ -3516,7 +3516,7 @@ def _render_retirement_explorer_report(source_id):
     """, unsafe_allow_html=True)
     elif source_id == "6050300-00":
         st.markdown("""
-### 한눈에 보는 청년의 삶
+### 한눈에 보는 청년의 삶 (19-34세)
 
 <table style="width:100%; border-collapse:collapse; margin:0.4rem 0 1rem;">
 <thead><tr>
@@ -3535,7 +3535,7 @@ def _render_retirement_explorer_report(source_id):
 
 **청년의 삶을 숫자로 들여다보기**
 
-결혼을 앞두고 있거나 독립과 진로를 준비하는 청년이라면, 나와 비슷한 또래는 어떤 환경에서 살아가고 있을까요? 이 자료는 대한민국 만 19–34세 청년의 삶을 여덟 가지 영역에서 살펴본 조사입니다. 평균과 비율은 개인의 미래를 정해 주는 답이 아니라, 내 삶의 위치와 조건을 돌아보는 비교의 출발점입니다.
+결혼을 앞두고 있거나 독립과 진로를 준비하는 청년인가요? 나와 비슷한 또래는 어떤 환경에서 살아가고 있을까? 궁금하지 않으세요?
 
 ### 1. 청년의 일반현황 — 어떤 모습으로 살아가나?
 
@@ -11618,7 +11618,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
         st.markdown('<div id="stats-anchor-youth-life" style="scroll-margin-top: 150px;"></div>', unsafe_allow_html=True)
         with st.popover(_stats_label("6050300-00")):
             st.markdown("""
-### 한눈에 보는 청년의 삶
+### 한눈에 보는 청년의 삶 (19-34세)
 
 <table style="width:100%; border-collapse:collapse; margin:0.4rem 0 1rem;">
 <thead><tr>
@@ -11637,7 +11637,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 
 **청년의 삶을 숫자로 들여다보기**
 
-결혼을 앞두고 있거나 독립과 진로를 준비하는 청년이라면, 나와 비슷한 또래는 어떤 환경에서 살아가고 있을까요? 이 자료는 대한민국 만 19–34세 청년의 삶을 여덟 가지 영역에서 살펴본 조사입니다. 평균과 비율은 개인의 미래를 정해 주는 답이 아니라, 내 삶의 위치와 조건을 돌아보는 비교의 출발점입니다.
+결혼을 앞두고 있거나 독립과 진로를 준비하는 청년인가요? 나와 비슷한 또래는 어떤 환경에서 살아가고 있을까? 궁금하지 않으세요?
 
 ### 1. 청년의 일반현황 — 어떤 모습으로 살아가나?
 
