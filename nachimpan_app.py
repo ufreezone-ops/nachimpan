@@ -3251,7 +3251,7 @@ def build_official_nta_chart():
             tickfont=dict(size=12, color="#A78BFA"),
             overlaying="y",
             side="right",
-            range=[-720, 432],
+            range=[-540, 324],
             zeroline=False,
             fixedrange=True
         ),
