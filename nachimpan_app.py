@@ -3212,7 +3212,8 @@ def build_official_nta_chart():
                 title=dict(text="연령 (세)", font=dict(size=13, color="#94A3B8")),
                 tickfont=dict(size=12, color="#94A3B8"),
                 gridcolor="rgba(100, 116, 139, 0.2)",
-                tickmode="linear", tick0=0, dtick=5,
+                tickmode="linear", tick0=0, dtick=10,
+                tickangle=0,
                 range=[0, 85],
                 fixedrange=True
             ),
@@ -3987,8 +3988,24 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 """)
         st.markdown("---")
         st.markdown("### 함께 읽을 보고서")
-        if st.button("🧭 누적으로 본 생애주기 흑자와 적자", key="nta_lifecycle_to_cumulative_report", use_container_width=True):
-            _open_source_reference("6050200-00", "인생의 사계절", "retirement-report-footer-shortcut")
+        st.markdown("""
+            <style>
+            .st-key-nta_lifecycle_to_cumulative_report button,
+            .st-key-nta_lifecycle_to_cumulative_report button p {
+                text-align: left !important;
+                justify-content: flex-start !important;
+                white-space: normal !important;
+                text-indent: 0 !important;
+            }
+            </style>
+        """, unsafe_allow_html=True)
+        if st.button("②  누적으로 본 생애주기 흑자와 적자", key="nta_lifecycle_to_cumulative_report", use_container_width=True):
+            st.session_state["_retirement_explorer_source_id"] = "6050200-00"
+            st.session_state.pop("_retirement_explorer_resource_id", None)
+            _history = st.session_state.get("_retirement_explorer_history", [])
+            if not _history or _history[-1] != "6050200-00":
+                st.session_state["_retirement_explorer_history"] = _history + ["6050200-00"]
+            st.rerun()
     elif source_id == "6051900-00":
         st.markdown("""
 **은퇴는 특정 나이에 모든 소득이 한꺼번에 사라지는 사건이 아닙니다.** 주된 일자리에서 물러나는 시점, 근로·사업소득이 줄거나 멈추는 시점, 연금과 다른 소득원이 시작되는 시점은 서로 다를 수 있습니다.
@@ -4505,8 +4522,24 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
         st.markdown("### 흑자와 적자 흐름만으로 부의 축적을 설명할 수 있을까?\n\n경제 규모가 성장하는 동안 그 성장의 결과는 어떤 형태의 자산으로 남을까요? 그 자산은 가계·기업·정부 중 누가 소유하고, 어떤 경로로 축적되며, 다음 세대로 어떻게 이전될까요?\n\n노동소득에서 소비를 뺀 생애주기 흑자는 중요한 출발점입니다. 그러나 그 차액이 그대로 저축이나 순자산이 되는 것은 아닙니다. 이전소득과 자산소득, 부채와 투자, 기업과 정부의 자산·부채 변화 등 여러 경로가 함께 작용하기 때문입니다. 따라서 생애주기의 소득·소비 흐름만으로 경제 전체의 부 축적과 세대 간 계승을 모두 설명할 수 있는지는 별도로 살펴볼 필요가 있습니다.\n\n여기서 **ESBI는 NTA의 공식 분류체계가 아니라, 경제활동과 부의 형성 경로를 더 넓게 살펴보기 위한 보완적 관점**으로 활용할 수 있습니다.\n\n- **E·S 관점**에서는 근로와 자영업을 통해 만들어지는 노동·사업 활동과 소득의 흐름을 살펴봅니다.\n- **B·I 관점**에서는 사업체의 소유, 자본과 자산의 보유·운용을 통해 형성되는 소득과 부의 축적 경로를 살펴봅니다.\n\n이는 E·S와 B·I가 서로 분리된 세계라는 뜻이 아닙니다. 자영업 소득에는 노동의 대가와 자본의 수익이 함께 섞일 수 있고, 근로자는 사업체 안에서 일하며 사업체 소유자는 노동과 자본 양쪽에서 수익을 얻을 수도 있습니다. 또한 NTA가 B·I 영역을 다루지 않는다고 미리 단정할 수도 없습니다. 지금의 질문은 NTA의 생애주기 흑자·적자 지표와 자원 이전 분석만으로 자산의 형성·소유·축적·세대 간 이전까지 얼마나 설명할 수 있는지를 확인하자는 것입니다.")
         st.markdown("---")
         st.markdown("### 함께 읽을 보고서")
-        if st.button("🧭 한국인의 생애주기에서 흑자와 적자 구간은?", key="nta_cumulative_to_lifecycle_report", use_container_width=True):
-            _open_source_reference("6051700-00", "인생의 사계절", "retirement-report-footer-shortcut")
+        st.markdown("""
+            <style>
+            .st-key-nta_cumulative_to_lifecycle_report button,
+            .st-key-nta_cumulative_to_lifecycle_report button p {
+                text-align: left !important;
+                justify-content: flex-start !important;
+                white-space: normal !important;
+                text-indent: 0 !important;
+            }
+            </style>
+        """, unsafe_allow_html=True)
+        if st.button("①  한국인의 생애주기에서 흑자와 적자 구간은?", key="nta_cumulative_to_lifecycle_report", use_container_width=True):
+            st.session_state["_retirement_explorer_source_id"] = "6051700-00"
+            st.session_state.pop("_retirement_explorer_resource_id", None)
+            _history = st.session_state.get("_retirement_explorer_history", [])
+            if not _history or _history[-1] != "6051700-00":
+                st.session_state["_retirement_explorer_history"] = _history + ["6051700-00"]
+            st.rerun()
     else:
         st.info("선택한 자료를 찾을 수 없습니다.")
 
