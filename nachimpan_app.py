@@ -4051,7 +4051,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 - 국가데이터처 「2026년 5월 경제활동인구조사 고령층 부가조사 결과」. [보도자료](https://www.mods.go.kr/board.es?act=view&bid=210&list_no=446335&mid=a10301010000)
 - 국가데이터처 「2024년 국민이전계정」. [보도자료](https://mods.go.kr/board.es?act=view&bid=11898&list_no=447028&mid=a10301130100)
 - OECD 「Pensions at a Glance 2025: Korea」. [국가별 보고서](https://www.oecd.org/en/publications/pensions-at-a-glance-2025-country-notes_8a53ef12-en/korea-republic-of_5cd52913-en.html)
-    """)
+        """)
     elif source_id == "6050700-00":
         st.markdown("""
 **1. 연령별 임금 통계 — 같은 해, 서로 다른 연령대의 소득 수준**
@@ -4166,7 +4166,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 - 국가데이터처 「2024년 임금근로일자리 소득(보수) 결과」
 - 고용노동부 「사업체노동력조사」 임금총액 통계
 - 기준데이터: `연령별_임금근로소득_평균값_2024.csv`
-        """)
+            """)
     elif source_id == "6051600-00":
         st.markdown("""
 나침반의 소득 기준곡선은 국가데이터처의 연령별 임금근로일자리 평균보수를 참고하되, 그래프의 모든 연령별 점을 공식 통계값 그대로 연결한 것은 아닙니다. 공식 통계의 연령 구간은 20대·30대 등 10세 단위이므로, 나침반은 직장인·자영업자별로 5세 간격의 **모델 기준값**을 별도로 두고 연령대 사이를 보간합니다.
