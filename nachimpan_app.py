@@ -3115,6 +3115,128 @@ def _return_to_retirement_origin():
 # 6.03.01 | 공통 — 공식 NTA 차트 빌더 함수
 #--------------------------------------------------------
 def build_official_nta_chart():
+        fig_official_nta = go.Figure()
+        official_ages = [0, 5, 10, 14, 17, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 61, 65, 70, 75, 80, 85]
+        official_income = [0, 0, 0, 0, 0, 3, 10, 18, 28, 27, 28, 38, 35, 39, 36, 26, 21, 14, 7, 2, 0.5, 0]
+        official_expense = [4, 5, 18, 20, 22, 15, 19, 18, 22, 20, 19, 23, 20, 24, 26, 23, 23, 25, 16, 11, 7, 5]
+        official_net_balance = [i - e for e, i in zip(official_expense, official_income)]
+
+        # 적자(양수)와 흑자(음수) 면적을 0선에서 분리하고,
+        # 부호가 바뀌는 지점은 두 곡선의 선형 교차점으로 보정합니다.
+        def _signed_area_segments(values, positive=True):
+            x_out, y_out = [], []
+            for idx in range(len(official_ages) - 1):
+                x0, x1 = official_ages[idx], official_ages[idx + 1]
+                y0, y1 = values[idx], values[idx + 1]
+                segment = None
+
+                if positive:
+                    if y0 >= 0 and y1 >= 0:
+                        segment = ((x0, y0), (x1, y1))
+                    elif y0 >= 0 and y1 < 0:
+                        cross_x = x0 + (x1 - x0) * y0 / (y0 - y1)
+                        segment = ((x0, y0), (cross_x, 0))
+                    elif y0 < 0 and y1 >= 0:
+                        cross_x = x0 + (x1 - x0) * (-y0) / (y1 - y0)
+                        segment = ((cross_x, 0), (x1, y1))
+                else:
+                    if y0 <= 0 and y1 <= 0:
+                        segment = ((x0, y0), (x1, y1))
+                    elif y0 <= 0 and y1 > 0:
+                        cross_x = x0 + (x1 - x0) * (-y0) / (y1 - y0)
+                        segment = ((x0, y0), (cross_x, 0))
+                    elif y0 > 0 and y1 <= 0:
+                        cross_x = x0 + (x1 - x0) * y0 / (y0 - y1)
+                        segment = ((cross_x, 0), (x1, y1))
+
+                if segment is None:
+                    continue
+                (sx0, sy0), (sx1, sy1) = segment
+                if x_out and x_out[-1] is not None and abs(x_out[-1] - sx0) < 1e-9 and y_out[-1] == sy0:
+                    x_out.append(sx1)
+                    y_out.append(sy1)
+                else:
+                    if x_out:
+                        x_out.append(None)
+                        y_out.append(None)
+                    x_out.extend([sx0, sx1])
+                    y_out.extend([sy0, sy1])
+            return x_out, y_out
+
+        surplus_x, surplus_y = _signed_area_segments(official_net_balance, positive=True)
+        deficit_x, deficit_y = _signed_area_segments(official_net_balance, positive=False)
+
+        fig_official_nta.add_trace(go.Scatter(
+            x=deficit_x, y=deficit_y, mode="lines",
+            line=dict(color="rgba(185, 85, 65, 0)", width=0),
+            fill="tozeroy", fillcolor="rgba(185, 85, 65, 0.34)",
+            name="생애주기 적자", legendrank=3,
+            hoverinfo="skip", connectgaps=False,
+        ))
+        fig_official_nta.add_trace(go.Scatter(
+            x=surplus_x, y=surplus_y, mode="lines",
+            line=dict(color="rgba(34, 139, 94, 0)", width=0),
+            fill="tozeroy", fillcolor="rgba(34, 139, 94, 0.34)",
+            name="생애주기 흑자", legendrank=4,
+            hoverinfo="skip", connectgaps=False,
+        ))
+        fig_official_nta.add_trace(go.Scatter(
+            x=official_ages, y=official_expense, mode="lines",
+            line=dict(color="#C65D4B", width=3, dash="dash"),
+            name="지출(소비)", legendrank=2,
+            hovertemplate="나이: %{x}세<br>지출(소비): <b>%{y:.1f}조 원</b><extra></extra>"
+        ))
+        fig_official_nta.add_trace(go.Scatter(
+            x=official_ages, y=official_income, mode="lines",
+            line=dict(color="#22A06B", width=3.5),
+            name="소득(노동소득)", legendrank=1,
+            hovertemplate="나이: %{x}세<br>소득(노동소득): <b>%{y:.1f}조 원</b><extra></extra>"
+        ))
+        fig_official_nta.add_hline(y=0, line_dash="solid", line_color="#475569", line_width=1.5)
+        fig_official_nta.add_vline(x=17, line_dash="dash", line_color="#94A3B8", line_width=1.5)
+        fig_official_nta.add_vline(x=65, line_dash="dash", line_color="#94A3B8", line_width=1.5)
+        fig_official_nta.add_annotation(x=8, y=50, text="유년층", showarrow=False, font=dict(size=12, color="#E2E8F0"), bgcolor="rgba(30, 41, 59, 0.8)", bordercolor="#475569")
+        fig_official_nta.add_annotation(x=41, y=50, text="노동연령층", showarrow=False, font=dict(size=12, color="#E2E8F0"), bgcolor="rgba(30, 41, 59, 0.8)", bordercolor="#475569")
+        fig_official_nta.add_annotation(x=75, y=50, text="노년층", showarrow=False, font=dict(size=12, color="#E2E8F0"), bgcolor="rgba(30, 41, 59, 0.8)", bordercolor="#475569")
+        fig_official_nta.add_annotation(x=12, y=-9.5, text="적자", showarrow=False, font=dict(size=13, color="#D98A78", weight="bold"))
+        fig_official_nta.add_annotation(x=45, y=7.8, text="흑자", showarrow=False, font=dict(size=13, color="#62C795", weight="bold"))
+        fig_official_nta.add_annotation(x=73, y=-4.5, text="적자", showarrow=False, font=dict(size=13, color="#D98A78", weight="bold"))
+
+        fig_official_nta.update_layout(
+            height=390,
+            margin=dict(l=20, r=20, t=45, b=80),
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            font=dict(color="#E2E8F0", size=13),
+            xaxis=dict(
+                title=dict(text="연령 (세)", font=dict(size=13, color="#94A3B8")),
+                tickfont=dict(size=12, color="#94A3B8"),
+                gridcolor="rgba(100, 116, 139, 0.2)",
+                tickmode="linear", tick0=0, dtick=5,
+                range=[0, 85],
+                fixedrange=True
+            ),
+            yaxis=dict(
+                title=None,
+                tickfont=dict(size=12, color="#94A3B8"),
+                gridcolor="rgba(100, 116, 139, 0.2)",
+                range=[-22, 54],
+                fixedrange=True
+            ),
+            legend=dict(
+                orientation="h",
+                yanchor="top",
+                y=-0.28,
+                xanchor="center",
+                x=0.5,
+                font=dict(size=12, color="#F1F5F9"),
+                traceorder="normal"
+            ),
+            hovermode="x unified"
+        )
+        return fig_official_nta
+
+def build_cumulative_nta_chart():
     fig_official_nta = go.Figure()
     official_ages = [0, 5, 10, 14, 17, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 61, 65, 70, 75, 80, 85]
     official_income = [0, 0, 0, 0, 0, 3, 10, 18, 28, 27, 28, 38, 35, 39, 36, 26, 21, 14, 7, 2, 0.5, 0]
@@ -3863,6 +3985,10 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 
 자료: 국가데이터처 「2024년 국민이전계정」(2026. 9. 17. 발표). [보도자료](https://mods.go.kr/board.es?act=view&bid=11898&list_no=447028&mid=a10301130100) · [원문 PDF](https://mods.go.kr/boardDownload.es?bid=11898&list_no=447028&seq=3)
 """)
+        st.markdown("---")
+        st.markdown("### 함께 읽을 보고서")
+        if st.button("🧭 누적으로 본 생애주기 흑자와 적자", key="nta_lifecycle_to_cumulative_report", use_container_width=True):
+            _open_source_reference("6050200-00", "인생의 사계절", "retirement-report-footer-shortcut")
     elif source_id == "6051900-00":
         st.markdown("""
 **은퇴는 특정 나이에 모든 소득이 한꺼번에 사라지는 사건이 아닙니다.** 주된 일자리에서 물러나는 시점, 근로·사업소득이 줄거나 멈추는 시점, 연금과 다른 소득원이 시작되는 시점은 서로 다를 수 있습니다.
@@ -4365,7 +4491,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 기존 전국 단위 국민이전계정 차트에 누적 수지 선을 함께 표시합니다. 누적선은 소득·소비 곡선의 차액을 이용해 0세부터 누적했습니다.
 """)
         st.plotly_chart(
-            build_official_nta_chart(),
+            build_cumulative_nta_chart(),
             use_container_width=True,
             config={
                 "displayModeBar": False,
@@ -4377,6 +4503,10 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
         )
 
         st.markdown("### 흑자와 적자 흐름만으로 부의 축적을 설명할 수 있을까?\n\n경제 규모가 성장하는 동안 그 성장의 결과는 어떤 형태의 자산으로 남을까요? 그 자산은 가계·기업·정부 중 누가 소유하고, 어떤 경로로 축적되며, 다음 세대로 어떻게 이전될까요?\n\n노동소득에서 소비를 뺀 생애주기 흑자는 중요한 출발점입니다. 그러나 그 차액이 그대로 저축이나 순자산이 되는 것은 아닙니다. 이전소득과 자산소득, 부채와 투자, 기업과 정부의 자산·부채 변화 등 여러 경로가 함께 작용하기 때문입니다. 따라서 생애주기의 소득·소비 흐름만으로 경제 전체의 부 축적과 세대 간 계승을 모두 설명할 수 있는지는 별도로 살펴볼 필요가 있습니다.\n\n여기서 **ESBI는 NTA의 공식 분류체계가 아니라, 경제활동과 부의 형성 경로를 더 넓게 살펴보기 위한 보완적 관점**으로 활용할 수 있습니다.\n\n- **E·S 관점**에서는 근로와 자영업을 통해 만들어지는 노동·사업 활동과 소득의 흐름을 살펴봅니다.\n- **B·I 관점**에서는 사업체의 소유, 자본과 자산의 보유·운용을 통해 형성되는 소득과 부의 축적 경로를 살펴봅니다.\n\n이는 E·S와 B·I가 서로 분리된 세계라는 뜻이 아닙니다. 자영업 소득에는 노동의 대가와 자본의 수익이 함께 섞일 수 있고, 근로자는 사업체 안에서 일하며 사업체 소유자는 노동과 자본 양쪽에서 수익을 얻을 수도 있습니다. 또한 NTA가 B·I 영역을 다루지 않는다고 미리 단정할 수도 없습니다. 지금의 질문은 NTA의 생애주기 흑자·적자 지표와 자원 이전 분석만으로 자산의 형성·소유·축적·세대 간 이전까지 얼마나 설명할 수 있는지를 확인하자는 것입니다.")
+        st.markdown("---")
+        st.markdown("### 함께 읽을 보고서")
+        if st.button("🧭 한국인의 생애주기에서 흑자와 적자 구간은?", key="nta_cumulative_to_lifecycle_report", use_container_width=True):
+            _open_source_reference("6051700-00", "인생의 사계절", "retirement-report-footer-shortcut")
     else:
         st.info("선택한 자료를 찾을 수 없습니다.")
 
