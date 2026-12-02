@@ -3516,22 +3516,26 @@ def _render_retirement_explorer_report(source_id):
     """, unsafe_allow_html=True)
     elif source_id == "6050300-00":
         st.markdown("""
+### 한눈에 보는 청년의 삶
+
+<table style="width:100%; border-collapse:collapse; margin:0.4rem 0 1rem;">
+<thead><tr>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:left;">지표</th>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:right;">조사 결과</th>
+</tr></thead><tbody>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">미혼 청년</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">81.0%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">청년 개인 평균소득</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">연 2,625만 원</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">청년 개인 평균재산</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">5,012만 원</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">청년 개인 평균부채</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">1,637만 원</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">부모와 동거</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">54.4%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">독립생활</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">45.6%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">배우자가 없는 청년 중 결혼계획</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">63.1%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem;">배우자가 없는 청년 중 출산의향</td><td style="padding:0.5rem 0.65rem; text-align:right; font-weight:600;">59.3%</td></tr>
+</tbody></table>
+
 **청년의 삶을 숫자로 들여다보기**
 
 결혼을 앞두고 있거나 독립과 진로를 준비하는 청년이라면, 나와 비슷한 또래는 어떤 환경에서 살아가고 있을까요? 이 자료는 대한민국 만 19–34세 청년의 삶을 여덟 가지 영역에서 살펴본 조사입니다. 평균과 비율은 개인의 미래를 정해 주는 답이 아니라, 내 삶의 위치와 조건을 돌아보는 비교의 출발점입니다.
-
-### 한눈에 보는 청년의 삶
-
-| 지표 | 조사 결과 | 무엇을 보여주나 |
-|---|---:|---|
-| 미혼 청년 | **81.0%** | 청년층의 혼인 상태 |
-| 청년 개인 평균소득 | **연 2,625만 원** | 청년 개인의 소득 수준 |
-| 청년 개인 평균재산 | **5,012만 원** | 청년 개인이 보유한 재산 |
-| 청년 개인 평균부채 | **1,637만 원** | 청년 개인의 부채 |
-| 부모와 동거 | **54.4%** | 부모와 함께 사는 청년 |
-| 독립생활 | **45.6%** | 부모와 따로 사는 청년 |
-| 배우자가 없는 청년 중 결혼계획 | **63.1%** | 향후 결혼할 계획이 있다고 응답한 비율 |
-| 배우자가 없는 청년 중 출산의향 | **59.3%** | 향후 자녀를 가질 의향이 있다고 응답한 비율 |
 
 ### 1. 청년의 일반현황 — 어떤 모습으로 살아가나?
 
@@ -3630,7 +3634,7 @@ def _render_retirement_explorer_report(source_id):
 - [한국보건사회연구원 「2024년 청년 삶 실태조사」 정식 연구보고서](https://www.kihasa.re.kr/publish/report/policy/view?seq=68710)
 
 ※ 보도자료의 주요 결과와 정식 연구보고서의 조사 개요를 참고했습니다. 수치별 정의·분모는 원문 기준을 따르며, 서로 다른 조사 단위의 평균을 직접 비교하지 않습니다.
-                """)
+                """, unsafe_allow_html=True)
     elif source_id == "6051000-00":
         st.markdown("""
 **은퇴를 몇 살로 생각하더라도, 실제 사회에서는 그 이후에도 일하는 사람이 적지 않습니다.** 이 자료는 개인의 은퇴 희망 연령과 사회의 고령층 근로 현실을 비교해 보기 위한 참고 자료입니다.
@@ -11614,22 +11618,26 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
         st.markdown('<div id="stats-anchor-youth-life" style="scroll-margin-top: 150px;"></div>', unsafe_allow_html=True)
         with st.popover(_stats_label("6050300-00")):
             st.markdown("""
+### 한눈에 보는 청년의 삶
+
+<table style="width:100%; border-collapse:collapse; margin:0.4rem 0 1rem;">
+<thead><tr>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:left;">지표</th>
+<th style="background:#E8EEF7; color:#243247; padding:0.55rem 0.65rem; text-align:right;">조사 결과</th>
+</tr></thead><tbody>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">미혼 청년</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">81.0%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">청년 개인 평균소득</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">연 2,625만 원</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">청년 개인 평균재산</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">5,012만 원</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">청년 개인 평균부채</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">1,637만 원</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">부모와 동거</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">54.4%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">독립생활</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">45.6%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">배우자가 없는 청년 중 결혼계획</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">63.1%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem;">배우자가 없는 청년 중 출산의향</td><td style="padding:0.5rem 0.65rem; text-align:right; font-weight:600;">59.3%</td></tr>
+</tbody></table>
+
 **청년의 삶을 숫자로 들여다보기**
 
 결혼을 앞두고 있거나 독립과 진로를 준비하는 청년이라면, 나와 비슷한 또래는 어떤 환경에서 살아가고 있을까요? 이 자료는 대한민국 만 19–34세 청년의 삶을 여덟 가지 영역에서 살펴본 조사입니다. 평균과 비율은 개인의 미래를 정해 주는 답이 아니라, 내 삶의 위치와 조건을 돌아보는 비교의 출발점입니다.
-
-### 한눈에 보는 청년의 삶
-
-| 지표 | 조사 결과 | 무엇을 보여주나 |
-|---|---:|---|
-| 미혼 청년 | **81.0%** | 청년층의 혼인 상태 |
-| 청년 개인 평균소득 | **연 2,625만 원** | 청년 개인의 소득 수준 |
-| 청년 개인 평균재산 | **5,012만 원** | 청년 개인이 보유한 재산 |
-| 청년 개인 평균부채 | **1,637만 원** | 청년 개인의 부채 |
-| 부모와 동거 | **54.4%** | 부모와 함께 사는 청년 |
-| 독립생활 | **45.6%** | 부모와 따로 사는 청년 |
-| 배우자가 없는 청년 중 결혼계획 | **63.1%** | 향후 결혼할 계획이 있다고 응답한 비율 |
-| 배우자가 없는 청년 중 출산의향 | **59.3%** | 향후 자녀를 가질 의향이 있다고 응답한 비율 |
 
 ### 1. 청년의 일반현황 — 어떤 모습으로 살아가나?
 
@@ -11728,7 +11736,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 - [한국보건사회연구원 「2024년 청년 삶 실태조사」 정식 연구보고서](https://www.kihasa.re.kr/publish/report/policy/view?seq=68710)
 
 ※ 보도자료의 주요 결과와 정식 연구보고서의 조사 개요를 참고했습니다. 수치별 정의·분모는 원문 기준을 따르며, 서로 다른 조사 단위의 평균을 직접 비교하지 않습니다.
-            """)
+            """, unsafe_allow_html=True)
         #--------------------------------------------------------
         _render_master_data_items("L")
 
