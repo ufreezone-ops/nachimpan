@@ -3990,25 +3990,30 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
         st.markdown("### 함께 읽을 보고서")
         st.markdown("""
 <style>
-.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] { width:100% !important; }
-.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button {
+.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] {{ width:100% !important; }}
+.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button {{
     display:flex !important; width:100% !important; height:auto !important;
     min-height:30px !important; align-items:flex-start !important;
     justify-content:flex-start !important; text-align:left !important;
-    white-space:normal !important; padding:3px 4px !important;
-}
-.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button > div {
+    white-space:normal !important; padding:2px 0 !important;
+    border:0 !important; background:transparent !important; box-shadow:none !important;
+}}
+.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button:hover {{
+    border:0 !important; background:transparent !important;
+    box-shadow:none !important; text-decoration:underline !important;
+}}
+.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button > div {{
     display:flex !important; width:100% !important; align-items:flex-start !important;
     justify-content:flex-start !important; text-align:left !important;
-}
+}}
 .st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button [data-testid="stMarkdownContainer"],
-.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button p {
+.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button p {{
     display:block !important; width:100% !important; margin:0 !important;
     text-align:left !important; white-space:normal !important; overflow-wrap:anywhere !important;
-}
+}}
 </style>
 """, unsafe_allow_html=True)
-        _related_number_col, _related_title_col = st.columns([0.07, 0.93], gap="small")
+        _related_number_col, _related_title_col = st.columns([0.035, 0.965], gap="small")
         with _related_number_col:
             st.markdown(
                 '<span style="display:inline-flex;flex:0 0 22px;width:22px;height:22px;'
@@ -4024,6 +4029,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
                 if not _history or _history[-1] != "6050200-00":
                     st.session_state["_retirement_explorer_history"] = _history + ["6050200-00"]
                 st.rerun()
+
     elif source_id == "6051900-00":
         st.markdown("""
 **은퇴는 특정 나이에 모든 소득이 한꺼번에 사라지는 사건이 아닙니다.** 주된 일자리에서 물러나는 시점, 근로·사업소득이 줄거나 멈추는 시점, 연금과 다른 소득원이 시작되는 시점은 서로 다를 수 있습니다.
@@ -4542,25 +4548,30 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
         st.markdown("### 함께 읽을 보고서")
         st.markdown("""
 <style>
-.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] { width:100% !important; }
-.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button {
+.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] {{ width:100% !important; }}
+.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button {{
     display:flex !important; width:100% !important; height:auto !important;
     min-height:30px !important; align-items:flex-start !important;
     justify-content:flex-start !important; text-align:left !important;
-    white-space:normal !important; padding:3px 4px !important;
-}
-.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button > div {
+    white-space:normal !important; padding:2px 0 !important;
+    border:0 !important; background:transparent !important; box-shadow:none !important;
+}}
+.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button:hover {{
+    border:0 !important; background:transparent !important;
+    box-shadow:none !important; text-decoration:underline !important;
+}}
+.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button > div {{
     display:flex !important; width:100% !important; align-items:flex-start !important;
     justify-content:flex-start !important; text-align:left !important;
-}
+}}
 .st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button [data-testid="stMarkdownContainer"],
-.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button p {
+.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button p {{
     display:block !important; width:100% !important; margin:0 !important;
     text-align:left !important; white-space:normal !important; overflow-wrap:anywhere !important;
-}
+}}
 </style>
 """, unsafe_allow_html=True)
-        _related_number_col, _related_title_col = st.columns([0.07, 0.93], gap="small")
+        _related_number_col, _related_title_col = st.columns([0.035, 0.965], gap="small")
         with _related_number_col:
             st.markdown(
                 '<span style="display:inline-flex;flex:0 0 22px;width:22px;height:22px;'
@@ -4576,6 +4587,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
                 if not _history or _history[-1] != "6051700-00":
                     st.session_state["_retirement_explorer_history"] = _history + ["6051700-00"]
                 st.rerun()
+
     else:
         st.info("선택한 자료를 찾을 수 없습니다.")
 
