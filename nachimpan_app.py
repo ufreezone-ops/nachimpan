@@ -3233,16 +3233,17 @@ def build_official_nta_chart():
 
     fig_official_nta.update_layout(
         height=500,
-        margin=dict(l=6, r=6, t=28, b=42),
+        margin=dict(l=6, r=6, t=28, b=58),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(color="#E2E8F0", size=13),
         xaxis=dict(
-            title=dict(text="연령 (세)", font=dict(size=13, color="#94A3B8")),
             tickfont=dict(size=12, color="#94A3B8"),
             gridcolor="rgba(100, 116, 139, 0.2)",
             tickmode="linear", tick0=0, dtick=10,
             tickangle=0,
+            ticklabelstandoff=-4,
+            title=dict(text="연령 (세)", font=dict(size=13, color="#94A3B8"), standoff=8),
             range=[0, 85],
             fixedrange=True
         ),
@@ -3269,7 +3270,7 @@ def build_official_nta_chart():
         legend=dict(
             orientation="h",
             yanchor="top",
-            y=-0.12,
+            y=-0.20,
             xanchor="center",
             x=0.5,
             font=dict(size=12, color="#64748B"),
