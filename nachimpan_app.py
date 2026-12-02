@@ -4342,9 +4342,9 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 자료: 국가데이터처 「2024년 국민이전계정」(2026. 9. 17. 발표). [보도자료](https://mods.go.kr/board.es?act=view&bid=11898&list_no=447028&mid=a10301130100) · [원문 PDF](https://mods.go.kr/boardDownload.es?bid=11898&list_no=447028&seq=3)
 """)
         st.markdown("""
-**생애주기 흑자·적자를 누적해서 보면**
+**20세부터 누적한 생애주기 수지**
 
-연령별 노동소득에서 소비를 뺀 금액을 매년 더하면, 한 해의 흑자·적자와는 다른 흐름이 보입니다. 아래 그래프는 같은 2024년 1인당 자료를 사용해, 20세부터 누적한 값은 실선으로, 출생부터 누적한 값은 점선으로 함께 보여줍니다.
+연령별 1인당 노동소득에서 소비를 뺀 금액을 20세부터 매년 누적했습니다. 한 해의 흑자·적자와 달리, 이전 연령에서 쌓인 잉여가 이후의 적자를 얼마나 버텨내는지 살펴볼 수 있습니다.
 """)
         _explorer_nta_cumulative_path = os.path.join(
             "data", "기준데이터",
@@ -4354,9 +4354,6 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
             _explorer_nta_df = pd.read_csv(_explorer_nta_cumulative_path)
             _explorer_nta_df["age"] = pd.to_numeric(
                 _explorer_nta_df["age"], errors="coerce"
-            )
-            _explorer_nta_df["cumulative_from_0_eok"] = (
-                _explorer_nta_df["cumulative_from_0_thousand_won"] / 100000
             )
             _explorer_nta_df["cumulative_from_20_eok"] = (
                 _explorer_nta_df["cumulative_from_20_thousand_won"] / 100000
@@ -4378,19 +4375,6 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
                     "<extra></extra>"
                 ),
             ))
-            _explorer_nta_fig.add_trace(go.Scatter(
-                x=_explorer_nta_df["age"],
-                y=_explorer_nta_df["cumulative_from_0_eok"],
-                customdata=_explorer_nta_df["age_label"],
-                mode="lines",
-                name="0세부터 누적",
-                line=dict(color="#38BDF8", width=3, dash="dot"),
-                hovertemplate=(
-                    "연령: %{customdata}<br>"
-                    "0세부터 누적: <b>%{y:,.2f}억 원</b>"
-                    "<extra></extra>"
-                ),
-            ))
             _explorer_nta_fig.add_hline(
                 y=0, line_color="#CBD5E1", line_width=1.4,
                 line_dash="solid"
@@ -4402,13 +4386,13 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
                 plot_bgcolor="rgba(0,0,0,0)",
                 font=dict(color="#E2E8F0", size=12),
                 xaxis=dict(
-                    title="연령", range=[0, 85], tickmode="linear",
-                    tick0=0, dtick=10,
+                    title="연령", range=[20, 85], tickmode="linear",
+                    tick0=20, dtick=10,
                     gridcolor="rgba(100, 116, 139, 0.18)",
                     fixedrange=True,
                 ),
                 yaxis=dict(
-                    title="누적액 (억 원)", range=[-9, 4], dtick=2,
+                    title="누적액 (억 원)", range=[-1.7, 3.3], dtick=1,
                     gridcolor="rgba(100, 116, 139, 0.18)",
                     zeroline=False, fixedrange=True,
                 ),
@@ -4426,10 +4410,13 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
                 config={"displayModeBar": False, "scrollZoom": False},
             )
             st.markdown("""
-- **0세 기준:** 출생부터 85세 이상까지 누적 노동잉여는 계속 마이너스이며, 마지막 85세 이상 구간에서는 약 **-8억 588만 원**입니다. 노동소득이 없는 유년기의 소비가 생애 초기에 큰 누적 적자로 쌓이기 때문입니다.
-- **20세 기준:** 20세부터 누적하면 39세까지는 마이너스지만 **40세에 처음 플러스로 전환**합니다. 60세에 약 **2억 9,695만 원**으로 가장 높아집니다.
-- **연간 수지와 누적 수지는 다릅니다.** 연간 노동소득이 소비보다 작아지는 시점은 61세입니다. 그러나 20세부터 쌓인 누적 노동잉여는 79세에도 약 **934만 원** 남아 있고, 80세에 약 **-1,504만 원**으로 다시 마이너스가 됩니다.
-- 85세 이상 구간의 20세 기준 누적값은 약 **-1억 4,533만 원**입니다.
+- **20세:** 누적액 0원에서 출발합니다.
+- **39세:** 약 **-57만 원**으로 아직 누적 적자 상태입니다.
+- **40세:** 처음으로 누적 흑자로 전환합니다.
+- **60세:** 약 **2억 9,695만 원**으로 누적액이 가장 높아집니다.
+- **79세:** 약 **934만 원**의 누적 흑자가 남아 있습니다.
+- **80세:** 약 **-1,504만 원**으로 다시 누적 적자로 전환합니다.
+- **85세 이상:** 누적 노동잉여는 약 **-1억 4,533만 원**입니다.
 
 **이 그래프가 말해주는 것**
 
@@ -4439,6 +4426,18 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 
 자료: 국가데이터처 「2024년 국민이전계정」 연령별 1인 규모 원자료. 단위는 1인당 연간 천 원이며, 85세 이상은 집단 구간입니다. [원자료 CSV](https://github.com/ufreezone-ops/nachimpan/blob/dev/data/원자료/생애주기적자_1인규모_2024.csv) · [가공 데이터 및 산출방법](https://github.com/ufreezone-ops/nachimpan/blob/dev/data/기준데이터/연령별_누적노동잉여_2024_국민이전계정_README.md)
 """)
+        st.markdown("**연령별 연간 흑자·적자 — 원본 그래프**")
+        st.plotly_chart(
+            build_official_nta_chart(),
+            use_container_width=True,
+            config={
+                "displayModeBar": False,
+                "scrollZoom": False,
+                "doubleClick": False,
+                "showAxisDragHandles": False,
+            },
+            key="retirement_explorer_nta_annual_chart",
+        )
         else:
             st.info("국민이전계정 누적 노동잉여 기준데이터 파일을 찾지 못했습니다. data/기준데이터 파일을 확인해 주세요.")
     else:
@@ -11302,9 +11301,9 @@ elif selected_page == "통계":
     """)
             st.markdown('<div id="nta-cumulative-chart-origin" style="scroll-margin-top: 150px;"></div>', unsafe_allow_html=True)
             st.markdown("""
-**생애주기 흑자·적자를 누적해서 보면**
+**20세부터 누적한 생애주기 수지**
 
-연령별 노동소득에서 소비를 뺀 금액을 매년 더하면, 한 해의 흑자·적자와는 다른 흐름이 보입니다. 아래 그래프는 같은 2024년 1인당 자료를 사용해, 20세부터 누적한 값은 실선으로, 출생부터 누적한 값은 점선으로 함께 보여줍니다.
+연령별 1인당 노동소득에서 소비를 뺀 금액을 20세부터 매년 누적했습니다. 한 해의 흑자·적자와 달리, 이전 연령에서 쌓인 잉여가 이후의 적자를 얼마나 버텨내는지 살펴볼 수 있습니다.
     """)
 
             nta_cumulative_path = os.path.join(
@@ -11315,9 +11314,6 @@ elif selected_page == "통계":
                 nta_cumulative_df = pd.read_csv(nta_cumulative_path)
                 nta_cumulative_df["age"] = pd.to_numeric(
                     nta_cumulative_df["age"], errors="coerce"
-                )
-                nta_cumulative_df["cumulative_from_0_eok"] = (
-                    nta_cumulative_df["cumulative_from_0_thousand_won"] / 100000
                 )
                 nta_cumulative_df["cumulative_from_20_eok"] = (
                     nta_cumulative_df["cumulative_from_20_thousand_won"] / 100000
@@ -11343,20 +11339,6 @@ elif selected_page == "통계":
                     ),
                 ))
 
-                # 0세부터 누적한 값: 점선
-                fig_nta_cumulative.add_trace(go.Scatter(
-                    x=nta_cumulative_df["age"],
-                    y=nta_cumulative_df["cumulative_from_0_eok"],
-                    customdata=nta_cumulative_df["age_label"],
-                    mode="lines",
-                    name="0세부터 누적",
-                    line=dict(color="#38BDF8", width=3, dash="dot"),
-                    hovertemplate=(
-                        "연령: %{customdata}<br>"
-                        "0세부터 누적: <b>%{y:,.2f}억 원</b>"
-                        "<extra></extra>"
-                    ),
-                ))
 
                 fig_nta_cumulative.add_hline(
                     y=0, line_color="#CBD5E1", line_width=1.4,
@@ -11370,17 +11352,17 @@ elif selected_page == "통계":
                     font=dict(color="#E2E8F0", size=12),
                     xaxis=dict(
                         title="연령",
-                        range=[0, 85],
+                        range=[20, 85],
                         tickmode="linear",
-                        tick0=0,
+                        tick0=20,
                         dtick=10,
                         gridcolor="rgba(100, 116, 139, 0.18)",
                         fixedrange=True,
                     ),
                     yaxis=dict(
                         title="누적액 (억 원)",
-                        range=[-9, 4],
-                        dtick=2,
+                        range=[-1.7, 3.3],
+                        dtick=1,
                         gridcolor="rgba(100, 116, 139, 0.18)",
                         zeroline=False,
                         fixedrange=True,
@@ -11453,10 +11435,13 @@ elif selected_page == "통계":
                     _show_nta_cumulative_reports()
 
                 st.markdown("""
-- **0세 기준:** 출생부터 85세 이상까지 누적 노동잉여는 계속 마이너스이며, 마지막 85세 이상 구간에서는 약 **-8억 588만 원**입니다. 노동소득이 없는 유년기의 소비가 생애 초기에 큰 누적 적자로 쌓이기 때문입니다.
-- **20세 기준:** 20세부터 누적하면 39세까지는 마이너스지만 **40세에 처음 플러스로 전환**합니다. 60세에 약 **2억 9,695만 원**으로 가장 높아집니다.
-- **연간 수지와 누적 수지는 다릅니다.** 연간 노동소득이 소비보다 작아지는 시점은 61세입니다. 그러나 20세부터 쌓인 누적 노동잉여는 79세에도 약 **934만 원** 남아 있고, 80세에 약 **-1,504만 원**으로 다시 마이너스가 됩니다.
-- 85세 이상 구간의 20세 기준 누적값은 약 **-1억 4,533만 원**입니다.
+- **20세:** 누적액 0원에서 출발합니다.
+- **39세:** 약 **-57만 원**으로 아직 누적 적자 상태입니다.
+- **40세:** 처음으로 누적 흑자로 전환합니다.
+- **60세:** 약 **2억 9,695만 원**으로 누적액이 가장 높아집니다.
+- **79세:** 약 **934만 원**의 누적 흑자가 남아 있습니다.
+- **80세:** 약 **-1,504만 원**으로 다시 누적 적자로 전환합니다.
+- **85세 이상:** 누적 노동잉여는 약 **-1억 4,533만 원**입니다.
 
 **이 그래프가 말해주는 것**
 
@@ -11466,6 +11451,18 @@ elif selected_page == "통계":
 
 자료: 국가데이터처 「2024년 국민이전계정」 연령별 1인 규모 원자료. 단위는 1인당 연간 천 원이며, 85세 이상은 집단 구간입니다. [원자료 CSV](https://github.com/ufreezone-ops/nachimpan/blob/dev/data/원자료/생애주기적자_1인규모_2024.csv) · [가공 데이터 및 산출방법](https://github.com/ufreezone-ops/nachimpan/blob/dev/data/기준데이터/연령별_누적노동잉여_2024_국민이전계정_README.md)
     """)
+                st.markdown("**연령별 연간 흑자·적자 — 원본 그래프**")
+                st.plotly_chart(
+                    build_official_nta_chart(),
+                    use_container_width=True,
+                    config={
+                        "displayModeBar": False,
+                        "scrollZoom": False,
+                        "doubleClick": False,
+                        "showAxisDragHandles": False,
+                    },
+                    key="nta_cumulative_report_annual_chart",
+                )
             else:
                 st.info("국민이전계정 누적 노동잉여 기준데이터 파일을 찾지 못했습니다. data/기준데이터 파일을 확인해 주세요.")
 
