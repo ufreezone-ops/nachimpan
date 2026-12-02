@@ -3213,8 +3213,17 @@ def build_official_nta_chart():
         hovertemplate="나이: %{x}세<br>누적수지(소득-지출 누적): <b>%{customdata:.1f}조 원·세</b><extra></extra>"
     ))
     fig_official_nta.add_hline(y=0, line_dash="solid", line_color="#475569", line_width=1.5)
-    fig_official_nta.add_vline(x=17, line_dash="dash", line_color="#94A3B8", line_width=1.5)
-    fig_official_nta.add_vline(x=65, line_dash="dash", line_color="#94A3B8", line_width=1.5)
+    # 연령 구분선은 실제 데이터 영역까지만 표시해 아래쪽으로 불필요하게 길어지지 않게 한다.
+    fig_official_nta.add_shape(
+        type="line", x0=17, x1=17, y0=-26, y1=54,
+        xref="x", yref="y",
+        line=dict(dash="dash", color="#94A3B8", width=1.5),
+    )
+    fig_official_nta.add_shape(
+        type="line", x0=65, x1=65, y0=-26, y1=54,
+        xref="x", yref="y",
+        line=dict(dash="dash", color="#94A3B8", width=1.5),
+    )
     fig_official_nta.add_annotation(x=8, y=50, text="유년층", showarrow=False, font=dict(size=12, color="#E2E8F0"), bgcolor="rgba(30, 41, 59, 0.8)", bordercolor="#475569")
     fig_official_nta.add_annotation(x=41, y=50, text="노동연령층", showarrow=False, font=dict(size=12, color="#E2E8F0"), bgcolor="rgba(30, 41, 59, 0.8)", bordercolor="#475569")
     fig_official_nta.add_annotation(x=75, y=50, text="노년층", showarrow=False, font=dict(size=12, color="#E2E8F0"), bgcolor="rgba(30, 41, 59, 0.8)", bordercolor="#475569")
@@ -3223,8 +3232,8 @@ def build_official_nta_chart():
     fig_official_nta.add_annotation(x=73, y=-4.5, text="적자", showarrow=False, font=dict(size=13, color="#D98A78", weight="bold"))
 
     fig_official_nta.update_layout(
-        height=560,
-        margin=dict(l=20, r=62, t=45, b=80),
+        height=500,
+        margin=dict(l=6, r=6, t=28, b=42),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(color="#E2E8F0", size=13),
@@ -3238,6 +3247,7 @@ def build_official_nta_chart():
             fixedrange=True
         ),
         yaxis=dict(
+            visible=False,
             title=dict(text=""),
             showticklabels=False,
             gridcolor="rgba(100, 116, 139, 0)",
@@ -3247,6 +3257,7 @@ def build_official_nta_chart():
             fixedrange=True
         ),
         yaxis2=dict(
+            visible=False,
             title=dict(text=""),
             showticklabels=False,
             overlaying="y",
@@ -3258,7 +3269,7 @@ def build_official_nta_chart():
         legend=dict(
             orientation="h",
             yanchor="top",
-            y=-0.20,
+            y=-0.12,
             xanchor="center",
             x=0.5,
             font=dict(size=12, color="#64748B"),
