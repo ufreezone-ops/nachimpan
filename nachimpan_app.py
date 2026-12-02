@@ -3529,8 +3529,8 @@ def _render_retirement_explorer_report(source_id):
 <tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">청년 개인 평균부채</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">1,637만 원</td></tr>
 <tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">부모와 동거</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">54.4%</td></tr>
 <tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">독립생활</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">45.6%</td></tr>
-<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">배우자가 없는 청년 중 결혼계획</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">63.1%</td></tr>
-<tr><td style="padding:0.5rem 0.65rem;">배우자가 없는 청년 중 출산의향</td><td style="padding:0.5rem 0.65rem; text-align:right; font-weight:600;">59.3%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">미혼 청년 중 결혼계획</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">63.1%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem;">미혼 청년 중 향후 출산의향</td><td style="padding:0.5rem 0.65rem; text-align:right; font-weight:600;">59.3%</td></tr>
 </tbody></table>
 
 **청년의 삶을 숫자로 들여다보기**
@@ -3598,7 +3598,7 @@ def _render_retirement_explorer_report(source_id):
 
 - 현재 삶의 만족도는 10점 만점에 **6.7점**, 행복감은 6.8점, 자유로운 선택은 6.9점, 사회에 대한 신뢰는 5.3점입니다.
 - 청년이 바라는 삶의 요소(복수응답)는 원하는 일자리 95.9%, 좋은 인간관계 94.7%, 높은 소득과 많은 자산 93.0%, 연애 78.3%, 결혼 74.4%, 사회기여 71.8%, 출산·양육 69.0% 순입니다.
-- 배우자가 없는 청년 중 향후 결혼계획이 있다고 응답한 비율은 **63.1%**(남성 67.8%, 여성 57.5%)입니다.
+- 미혼 청년 중 향후 결혼계획이 있다고 응답한 비율은 **63.1%**(남성 67.8%, 여성 57.5%)입니다.
 - 같은 집단에서 향후 출산의향이 있다고 응답한 비율은 **59.3%**(남성 65.1%, 여성 52.8%)입니다.
 
 결혼계획과 출산의향은 현재의 의향을 묻는 응답입니다. 실제 결혼이나 출산이 이루어질 비율을 예측하는 수치로 해석하지 않습니다.
@@ -11631,8 +11631,8 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 <tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">청년 개인 평균부채</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">1,637만 원</td></tr>
 <tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">부모와 동거</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">54.4%</td></tr>
 <tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">독립생활</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">45.6%</td></tr>
-<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">배우자가 없는 청년 중 결혼계획</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">63.1%</td></tr>
-<tr><td style="padding:0.5rem 0.65rem;">배우자가 없는 청년 중 출산의향</td><td style="padding:0.5rem 0.65rem; text-align:right; font-weight:600;">59.3%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7;">미혼 청년 중 결혼계획</td><td style="padding:0.5rem 0.65rem; border-bottom:1px solid #D9DEE7; text-align:right; font-weight:600;">63.1%</td></tr>
+<tr><td style="padding:0.5rem 0.65rem;">미혼 청년 중 향후 출산의향</td><td style="padding:0.5rem 0.65rem; text-align:right; font-weight:600;">59.3%</td></tr>
 </tbody></table>
 
 **청년의 삶을 숫자로 들여다보기**
@@ -11700,7 +11700,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 
 - 현재 삶의 만족도는 10점 만점에 **6.7점**, 행복감은 6.8점, 자유로운 선택은 6.9점, 사회에 대한 신뢰는 5.3점입니다.
 - 청년이 바라는 삶의 요소(복수응답)는 원하는 일자리 95.9%, 좋은 인간관계 94.7%, 높은 소득과 많은 자산 93.0%, 연애 78.3%, 결혼 74.4%, 사회기여 71.8%, 출산·양육 69.0% 순입니다.
-- 배우자가 없는 청년 중 향후 결혼계획이 있다고 응답한 비율은 **63.1%**(남성 67.8%, 여성 57.5%)입니다.
+- 미혼 청년 중 향후 결혼계획이 있다고 응답한 비율은 **63.1%**(남성 67.8%, 여성 57.5%)입니다.
 - 같은 집단에서 향후 출산의향이 있다고 응답한 비율은 **59.3%**(남성 65.1%, 여성 52.8%)입니다.
 
 결혼계획과 출산의향은 현재의 의향을 묻는 응답입니다. 실제 결혼이나 출산이 이루어질 비율을 예측하는 수치로 해석하지 않습니다.
