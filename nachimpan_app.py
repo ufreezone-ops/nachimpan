@@ -3182,14 +3182,14 @@ def build_official_nta_chart():
         x=deficit_x, y=deficit_y, mode="lines",
         line=dict(color="rgba(185, 85, 65, 0)", width=0),
         fill="tozeroy", fillcolor="rgba(185, 85, 65, 0.18)",
-        name="생애주기 적자", legendrank=3,
+        showlegend=False,
         hoverinfo="skip", connectgaps=False,
     ))
     fig_official_nta.add_trace(go.Scatter(
         x=surplus_x, y=surplus_y, mode="lines",
         line=dict(color="rgba(34, 139, 94, 0)", width=0),
         fill="tozeroy", fillcolor="rgba(34, 139, 94, 0.18)",
-        name="생애주기 흑자", legendrank=4,
+        showlegend=False,
         hoverinfo="skip", connectgaps=False,
     ))
     fig_official_nta.add_trace(go.Scatter(
@@ -3238,17 +3238,17 @@ def build_official_nta_chart():
             fixedrange=True
         ),
         yaxis=dict(
-            title=dict(text="연간 소득·지출·수지 (조 원)", font=dict(size=12, color="#94A3B8")),
-            tickfont=dict(size=12, color="#94A3B8"),
-            gridcolor="rgba(100, 116, 139, 0.2)",
+            title=dict(text=""),
+            showticklabels=False,
+            gridcolor="rgba(100, 116, 139, 0)",
             range=[-90, 54],
             zeroline=True,
             zerolinecolor="#475569",
             fixedrange=True
         ),
         yaxis2=dict(
-            title=dict(text="누적 수지 (조 원·세)", font=dict(size=12, color="#A78BFA")),
-            tickfont=dict(size=12, color="#A78BFA"),
+            title=dict(text=""),
+            showticklabels=False,
             overlaying="y",
             side="right",
             range=[-540, 324],
@@ -4362,11 +4362,9 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
     """)
     elif source_id == "6050200-00":
         st.markdown("""
-**연령별 노동소득과 소비 차액의 누적 수지**
+**소득 - 소비 : 누적 수지**
 
-기존 전국 단위 국민이전계정 차트에 누적 수지 선을 함께 표시합니다. 연간 소득·소비 차액과 누적 수지는 모두 기존 차트와 같은 전국 규모(조 원) 기준입니다.
-
-누적선은 기존 연령별 소득·소비 곡선의 차액을 이용해 0세부터 누적했습니다. 연령 표본점 사이의 값은 선형으로 보간했으며, 1인당 환산이나 별도의 인구수 배율은 적용하지 않았습니다.
+기존 전국 단위 국민이전계정 차트에 누적 수지 선을 함께 표시합니다. 누적선은 소득·소비 곡선의 차액을 이용해 0세부터 누적했습니다.
 """)
         st.plotly_chart(
             build_official_nta_chart(),
@@ -11229,11 +11227,9 @@ elif selected_page == "통계":
         with st.popover(_stats_label("6050200-00")):
             st.markdown('<div id="nta-cumulative-chart-origin" style="scroll-margin-top: 150px;"></div>', unsafe_allow_html=True)
             st.markdown("""
-**연령별 노동소득과 소비 차액의 누적 수지**
+**소득 - 소비 : 누적 수지**
 
-기존 전국 단위 국민이전계정 차트에 연간 수지와 누적 수지를 하나의 차트와 세로축으로 통합해 표시합니다. 기존 연간 수지 곡선은 흐리게, 소득과 지출 차액을 누적한 곡선은 선명하고 굵게 표시합니다.
-
-누적선은 기존 연령별 소득과 소비 곡선의 차액을 0세부터 누적한 값입니다. 연령 표본점 사이의 값은 선형으로 보간했으며, 1인당 환산이나 별도의 인구수 배율은 적용하지 않았습니다.
+기존 전국 단위 국민이전계정 차트에 누적 수지 선을 함께 표시합니다. 누적선은 소득·소비 곡선의 차액을 이용해 0세부터 누적했습니다.
     """)
             st.plotly_chart(
                 build_official_nta_chart(),
