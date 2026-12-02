@@ -4010,22 +4010,22 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 """, unsafe_allow_html=True)
         _related_number_col, _related_title_col = st.columns([0.07, 0.93], gap="small")
         with _related_number_col:
-        st.markdown(
-        '<span style="display:inline-flex;flex:0 0 22px;width:22px;height:22px;'
-        'align-items:center;justify-content:center;border-radius:50%;'
-        'background:#0066A6;color:#FFFFFF;font-size:11px;font-weight:850;line-height:1;">2</span>',
-        unsafe_allow_html=True,
-        )
+            st.markdown(
+            '<span style="display:inline-flex;flex:0 0 22px;width:22px;height:22px;'
+            'align-items:center;justify-content:center;border-radius:50%;'
+            'background:#0066A6;color:#FFFFFF;font-size:11px;font-weight:850;line-height:1;">2</span>',
+            unsafe_allow_html=True,
+            )
         with _related_title_col:
-        if st.button("누적으로 본 생애주기 흑자와 적자", key="nta_lifecycle_to_cumulative_report", use_container_width=True):
-        st.session_state["_retirement_explorer_source_id"] = "6050200-00"
-        st.session_state.pop("_retirement_explorer_resource_id", None)
-        _history = st.session_state.get("_retirement_explorer_history", [])
-        if not _history or _history[-1] != "6050200-00":
-        st.session_state["_retirement_explorer_history"] = _history + ["6050200-00"]
-        st.rerun()
+            if st.button("누적으로 본 생애주기 흑자와 적자", key="nta_lifecycle_to_cumulative_report", use_container_width=True):
+                st.session_state["_retirement_explorer_source_id"] = "6050200-00"
+                st.session_state.pop("_retirement_explorer_resource_id", None)
+                _history = st.session_state.get("_retirement_explorer_history", [])
+                if not _history or _history[-1] != "6050200-00":
+                st.session_state["_retirement_explorer_history"] = _history + ["6050200-00"]
+                st.rerun()
     elif source_id == "6051900-00":
-        st.markdown("""
+            st.markdown("""
 **은퇴는 특정 나이에 모든 소득이 한꺼번에 사라지는 사건이 아닙니다.** 주된 일자리에서 물러나는 시점, 근로·사업소득이 줄거나 멈추는 시점, 연금과 다른 소득원이 시작되는 시점은 서로 다를 수 있습니다.
 
 **사회 통계가 보여주는 세 시점**
@@ -4053,7 +4053,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 - OECD 「Pensions at a Glance 2025: Korea」. [국가별 보고서](https://www.oecd.org/en/publications/pensions-at-a-glance-2025-country-notes_8a53ef12-en/korea-republic-of_5cd52913-en.html)
     """)
     elif source_id == "6050700-00":
-        st.markdown("""
+            st.markdown("""
 **1. 연령별 임금 통계 — 같은 해, 서로 다른 연령대의 소득 수준**
 
 국가데이터처 「2024년 임금근로일자리 소득(보수) 결과」는 2024년 12월 임금근로일자리에서 하루 이상 일한 근로자의 월평균 보수를 연령대·성별로 제공합니다. 금액은 세전 월평균 보수이며, 취업하지 않은 사람의 소득을 0원으로 포함한 전체 인구 평균이 아닙니다.
@@ -4106,7 +4106,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 - 기준데이터: `연령별_임금근로소득_평균값_2024.csv`
     """)
     elif source_id == "6051200-00":
-        st.markdown("""
+            st.markdown("""
 ### 기존 가구소득 곡선은 어떻게 만들어지나요?
 
 우리 가정의 소득곡선은 별도의 연령대별 평균 가구처분가능소득을 덧붙여 만든 것이 아닙니다. 직업군별 연령 기준소득 곡선을 바탕으로, 인터뷰이 또는 대표사례가 입력한 현재 소득이 해당 기준에 비해 어느 수준인지 보정계수로 계산합니다. 그 비율을 전 연령대의 기준곡선에 적용하고, 임금지수에 따른 통시성 보정과 생애 이벤트의 추가 소득을 반영합니다.
@@ -4142,7 +4142,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
         #--------------------------------------------------------
         # 6.06.16.00 | NCH-0009
         #--------------------------------------------------------
-        st.markdown('<div id="stats-anchor-income-curve-method" style="scroll-margin-top: 150px;"></div>', unsafe_allow_html=True)
+            st.markdown('<div id="stats-anchor-income-curve-method" style="scroll-margin-top: 150px;"></div>', unsafe_allow_html=True)
         with st.popover(_master_report_display("6051600-00")):
             st.markdown("""
 나침반의 소득 기준곡선은 국가데이터처의 연령별 임금근로일자리 평균보수를 참고하되, 그래프의 모든 연령별 점을 공식 통계값 그대로 연결한 것은 아닙니다. 공식 통계의 연령 구간은 20대·30대 등 10세 단위이므로, 나침반은 직장인·자영업자별로 5세 간격의 **모델 기준값**을 별도로 두고 연령대 사이를 보간합니다.
@@ -4168,7 +4168,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 - 기준데이터: `연령별_임금근로소득_평균값_2024.csv`
     """)
     elif source_id == "6051600-00":
-        st.markdown("""
+            st.markdown("""
 나침반의 소득 기준곡선은 국가데이터처의 연령별 임금근로일자리 평균보수를 참고하되, 그래프의 모든 연령별 점을 공식 통계값 그대로 연결한 것은 아닙니다. 공식 통계의 연령 구간은 20대·30대 등 10세 단위이므로, 나침반은 직장인·자영업자별로 5세 간격의 **모델 기준값**을 별도로 두고 연령대 사이를 보간합니다.
 
 **우리 가정 소득곡선에 적용하는 순서**
