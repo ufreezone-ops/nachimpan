@@ -3990,16 +3990,16 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
         st.markdown("### 함께 읽을 보고서")
         st.markdown("""
 <style>
-.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] {{ width:100% !important; }}
-.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button {{
+.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] { width:100% !important; }
+.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button {
     display:flex !important; width:100% !important; height:auto !important;
     min-height:30px !important; align-items:flex-start !important;
     justify-content:flex-start !important; gap:8px !important;
     text-align:left !important; white-space:normal !important;
     padding:2px 0 !important; border:0 !important;
     background:transparent !important; box-shadow:none !important;
-}}
-.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button::before {{
+}
+.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button::before {
     content:"2" !important;
     display:inline-flex !important; flex:0 0 22px !important;
     width:22px !important; height:22px !important;
@@ -4008,22 +4008,22 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
     background:#0066A6 !important; color:#FFFFFF !important;
     font-size:11px !important; font-weight:850 !important;
     line-height:1 !important;
-}}
-.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button:hover {{
+}
+.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button:hover {
     border:0 !important; background:transparent !important;
     box-shadow:none !important; text-decoration:underline !important;
-}}
-.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button > div {{
+}
+.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button > div {
     flex:1 1 auto !important; min-width:0 !important;
     display:flex !important; align-items:flex-start !important;
     justify-content:flex-start !important; text-align:left !important;
-}}
+}
 .st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button [data-testid="stMarkdownContainer"],
-.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button p {{
+.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button p {
     display:block !important; width:100% !important; margin:0 !important;
     text-align:left !important; white-space:normal !important;
     overflow-wrap:anywhere !important;
-}}
+}
 </style>
 """, unsafe_allow_html=True)
         if st.button("누적으로 본 생애주기 흑자와 적자", key="nta_lifecycle_to_cumulative_report", use_container_width=True):
@@ -4552,16 +4552,16 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
         st.markdown("### 함께 읽을 보고서")
         st.markdown("""
 <style>
-.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] {{ width:100% !important; }}
-.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button {{
+.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] { width:100% !important; }
+.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button {
     display:flex !important; width:100% !important; height:auto !important;
     min-height:30px !important; align-items:flex-start !important;
     justify-content:flex-start !important; gap:8px !important;
     text-align:left !important; white-space:normal !important;
     padding:2px 0 !important; border:0 !important;
     background:transparent !important; box-shadow:none !important;
-}}
-.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button::before {{
+}
+.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button::before {
     content:"1" !important;
     display:inline-flex !important; flex:0 0 22px !important;
     width:22px !important; height:22px !important;
@@ -4570,22 +4570,22 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
     background:#0066A6 !important; color:#FFFFFF !important;
     font-size:11px !important; font-weight:850 !important;
     line-height:1 !important;
-}}
-.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button:hover {{
+}
+.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button:hover {
     border:0 !important; background:transparent !important;
     box-shadow:none !important; text-decoration:underline !important;
-}}
-.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button > div {{
+}
+.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button > div {
     flex:1 1 auto !important; min-width:0 !important;
     display:flex !important; align-items:flex-start !important;
     justify-content:flex-start !important; text-align:left !important;
-}}
+}
 .st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button [data-testid="stMarkdownContainer"],
-.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button p {{
+.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button p {
     display:block !important; width:100% !important; margin:0 !important;
     text-align:left !important; white-space:normal !important;
     overflow-wrap:anywhere !important;
-}}
+}
 </style>
 """, unsafe_allow_html=True)
         if st.button("한국인의 생애주기에서 흑자와 적자 구간은?", key="nta_cumulative_to_lifecycle_report", use_container_width=True):
