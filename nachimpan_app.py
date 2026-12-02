@@ -4426,18 +4426,18 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 
 자료: 국가데이터처 「2024년 국민이전계정」 연령별 1인 규모 원자료. 단위는 1인당 연간 천 원이며, 85세 이상은 집단 구간입니다. [원자료 CSV](https://github.com/ufreezone-ops/nachimpan/blob/dev/data/원자료/생애주기적자_1인규모_2024.csv) · [가공 데이터 및 산출방법](https://github.com/ufreezone-ops/nachimpan/blob/dev/data/기준데이터/연령별_누적노동잉여_2024_국민이전계정_README.md)
 """)
-        st.markdown("**연령별 연간 흑자·적자 — 원본 그래프**")
-        st.plotly_chart(
-            build_official_nta_chart(),
-            use_container_width=True,
-            config={
-                "displayModeBar": False,
-                "scrollZoom": False,
-                "doubleClick": False,
-                "showAxisDragHandles": False,
-            },
-            key="retirement_explorer_nta_annual_chart",
-        )
+            st.markdown("**연령별 연간 흑자·적자 — 원본 그래프**")
+            st.plotly_chart(
+                build_official_nta_chart(),
+                use_container_width=True,
+                config={
+                    "displayModeBar": False,
+                    "scrollZoom": False,
+                    "doubleClick": False,
+                    "showAxisDragHandles": False,
+                },
+                key="retirement_explorer_nta_annual_chart",
+            )
         else:
             st.info("국민이전계정 누적 노동잉여 기준데이터 파일을 찾지 못했습니다. data/기준데이터 파일을 확인해 주세요.")
     else:
