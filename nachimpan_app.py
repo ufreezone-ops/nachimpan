@@ -3205,11 +3205,12 @@ def build_official_nta_chart():
         hovertemplate="나이: %{x}세<br>소득(노동소득): <b>%{y:.1f}조 원</b><extra></extra>"
     ))
     fig_official_nta.add_trace(go.Scatter(
-        x=official_ages, y=official_cumulative_balance, mode="lines",
+        x=official_ages, y=[value - 30 for value in official_cumulative_balance], mode="lines",
+        customdata=official_cumulative_balance,
         yaxis="y2",
         line=dict(color="#8B5CF6", width=4.5, dash="solid"),
         name="누적수지(소득-지출 누적)", legendrank=5,
-        hovertemplate="나이: %{x}세<br>누적수지(소득-지출 누적): <b>%{y:.1f}조 원·세</b><extra></extra>"
+        hovertemplate="나이: %{x}세<br>누적수지(소득-지출 누적): <b>%{customdata:.1f}조 원·세</b><extra></extra>"
     ))
     fig_official_nta.add_hline(y=0, line_dash="solid", line_color="#475569", line_width=1.5)
     fig_official_nta.add_vline(x=17, line_dash="dash", line_color="#94A3B8", line_width=1.5)
