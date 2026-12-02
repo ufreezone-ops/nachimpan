@@ -3181,35 +3181,34 @@ def build_official_nta_chart():
     fig_official_nta.add_trace(go.Scatter(
         x=deficit_x, y=deficit_y, mode="lines",
         line=dict(color="rgba(185, 85, 65, 0)", width=0),
-        fill="tozeroy", fillcolor="rgba(185, 85, 65, 0.34)",
+        fill="tozeroy", fillcolor="rgba(185, 85, 65, 0.18)",
         name="생애주기 적자", legendrank=3,
         hoverinfo="skip", connectgaps=False,
     ))
     fig_official_nta.add_trace(go.Scatter(
         x=surplus_x, y=surplus_y, mode="lines",
         line=dict(color="rgba(34, 139, 94, 0)", width=0),
-        fill="tozeroy", fillcolor="rgba(34, 139, 94, 0.34)",
+        fill="tozeroy", fillcolor="rgba(34, 139, 94, 0.18)",
         name="생애주기 흑자", legendrank=4,
         hoverinfo="skip", connectgaps=False,
     ))
     fig_official_nta.add_trace(go.Scatter(
         x=official_ages, y=official_expense, mode="lines",
-        line=dict(color="#C65D4B", width=3, dash="dash"),
+        line=dict(color="rgba(198, 93, 75, 0.48)", width=2, dash="dash"),
         name="지출(소비)", legendrank=2,
         hovertemplate="나이: %{x}세<br>지출(소비): <b>%{y:.1f}조 원</b><extra></extra>"
     ))
     fig_official_nta.add_trace(go.Scatter(
         x=official_ages, y=official_income, mode="lines",
-        line=dict(color="#22A06B", width=3.5),
+        line=dict(color="rgba(34, 160, 107, 0.48)", width=2),
         name="소득(노동소득)", legendrank=1,
         hovertemplate="나이: %{x}세<br>소득(노동소득): <b>%{y:.1f}조 원</b><extra></extra>"
     ))
     fig_official_nta.add_trace(go.Scatter(
         x=official_ages, y=official_cumulative_balance, mode="lines",
-        yaxis="y2",
-        line=dict(color="#A78BFA", width=3, dash="dot"),
-        name="누적 수지(0세부터)", legendrank=5,
-        hovertemplate="나이: %{x}세<br>0세부터 누적 수지: <b>%{y:.1f}조 원</b><extra></extra>"
+        line=dict(color="#8B5CF6", width=4.5, dash="solid"),
+        name="누적수지(소득-지출 누적)", legendrank=5,
+        hovertemplate="나이: %{x}세<br>누적수지(소득-지출 누적): <b>%{y:.1f}조 원</b><extra></extra>"
     ))
     fig_official_nta.add_hline(y=0, line_dash="solid", line_color="#475569", line_width=1.5)
     fig_official_nta.add_vline(x=17, line_dash="dash", line_color="#94A3B8", line_width=1.5)
@@ -3222,7 +3221,7 @@ def build_official_nta_chart():
     fig_official_nta.add_annotation(x=73, y=-4.5, text="적자", showarrow=False, font=dict(size=13, color="#D98A78", weight="bold"))
 
     fig_official_nta.update_layout(
-        height=390,
+        height=560,
         margin=dict(l=20, r=62, t=45, b=80),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
@@ -3237,26 +3236,18 @@ def build_official_nta_chart():
             fixedrange=True
         ),
         yaxis=dict(
-            title=None,
+            title=dict(text="연간 수지 및 누적 수지 (조 원)", font=dict(size=12, color="#94A3B8")),
             tickfont=dict(size=12, color="#94A3B8"),
             gridcolor="rgba(100, 116, 139, 0.2)",
-            range=[-22, 54],
-            fixedrange=True
-        ),
-        yaxis2=dict(
-            title=dict(text="누적 수지 (조 원)", font=dict(size=12, color="#A78BFA")),
-            overlaying="y",
-            side="right",
-            tickfont=dict(size=11, color="#A78BFA"),
-            showgrid=False,
+            range=[-350, 54],
             zeroline=True,
-            zerolinecolor="rgba(167, 139, 250, 0.45)",
+            zerolinecolor="#475569",
             fixedrange=True
         ),
         legend=dict(
             orientation="h",
             yanchor="top",
-            y=-0.28,
+            y=-0.20,
             xanchor="center",
             x=0.5,
             font=dict(size=12, color="#64748B"),
@@ -11229,7 +11220,7 @@ elif selected_page == "통계":
             st.markdown("""
 **연령별 노동소득과 소비 차액의 누적 수지**
 
-기존 전국 단위 국민이전계정 차트에 연간 수지와 누적 수지를 함께 표시합니다. 두 선은 같은 전국 규모(조 원) 기준이며, 누적 수지는 오른쪽 보조 세로축에서 읽습니다.
+기존 전국 단위 국민이전계정 차트에 연간 수지와 누적 수지를 하나의 차트와 세로축으로 통합해 표시합니다. 기존 연간 수지 곡선은 흐리게, 소득과 지출 차액을 누적한 곡선은 선명하고 굵게 표시합니다.
 
 누적선은 기존 연령별 소득과 소비 곡선의 차액을 0세부터 누적한 값입니다. 연령 표본점 사이의 값은 선형으로 보간했으며, 1인당 환산이나 별도의 인구수 배율은 적용하지 않았습니다.
     """)
