@@ -3994,41 +3994,45 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 .st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button {{
     display:flex !important; width:100% !important; height:auto !important;
     min-height:30px !important; align-items:flex-start !important;
-    justify-content:flex-start !important; text-align:left !important;
-    white-space:normal !important; padding:2px 0 !important;
-    border:0 !important; background:transparent !important; box-shadow:none !important;
+    justify-content:flex-start !important; gap:8px !important;
+    text-align:left !important; white-space:normal !important;
+    padding:2px 0 !important; border:0 !important;
+    background:transparent !important; box-shadow:none !important;
+}}
+.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button::before {{
+    content:"2" !important;
+    display:inline-flex !important; flex:0 0 22px !important;
+    width:22px !important; height:22px !important;
+    align-items:center !important; justify-content:center !important;
+    box-sizing:border-box !important; border-radius:50% !important;
+    background:#0066A6 !important; color:#FFFFFF !important;
+    font-size:11px !important; font-weight:850 !important;
+    line-height:1 !important;
 }}
 .st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button:hover {{
     border:0 !important; background:transparent !important;
     box-shadow:none !important; text-decoration:underline !important;
 }}
 .st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button > div {{
-    display:flex !important; width:100% !important; align-items:flex-start !important;
+    flex:1 1 auto !important; min-width:0 !important;
+    display:flex !important; align-items:flex-start !important;
     justify-content:flex-start !important; text-align:left !important;
 }}
 .st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button [data-testid="stMarkdownContainer"],
 .st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button p {{
     display:block !important; width:100% !important; margin:0 !important;
-    text-align:left !important; white-space:normal !important; overflow-wrap:anywhere !important;
+    text-align:left !important; white-space:normal !important;
+    overflow-wrap:anywhere !important;
 }}
 </style>
 """, unsafe_allow_html=True)
-        _related_number_col, _related_title_col = st.columns([0.035, 0.965], gap="small")
-        with _related_number_col:
-            st.markdown(
-                '<span style="display:inline-flex;flex:0 0 22px;width:22px;height:22px;'
-                'align-items:center;justify-content:center;border-radius:50%;'
-                'background:#0066A6;color:#FFFFFF;font-size:11px;font-weight:850;line-height:1;">2</span>',
-                unsafe_allow_html=True,
-            )
-        with _related_title_col:
-            if st.button("누적으로 본 생애주기 흑자와 적자", key="nta_lifecycle_to_cumulative_report", use_container_width=True):
-                st.session_state["_retirement_explorer_source_id"] = "6050200-00"
-                st.session_state.pop("_retirement_explorer_resource_id", None)
-                _history = st.session_state.get("_retirement_explorer_history", [])
-                if not _history or _history[-1] != "6050200-00":
-                    st.session_state["_retirement_explorer_history"] = _history + ["6050200-00"]
-                st.rerun()
+        if st.button("누적으로 본 생애주기 흑자와 적자", key="nta_lifecycle_to_cumulative_report", use_container_width=True):
+            st.session_state["_retirement_explorer_source_id"] = "6050200-00"
+            st.session_state.pop("_retirement_explorer_resource_id", None)
+            _history = st.session_state.get("_retirement_explorer_history", [])
+            if not _history or _history[-1] != "6050200-00":
+                st.session_state["_retirement_explorer_history"] = _history + ["6050200-00"]
+            st.rerun()
 
     elif source_id == "6051900-00":
         st.markdown("""
@@ -4552,41 +4556,45 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 .st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button {{
     display:flex !important; width:100% !important; height:auto !important;
     min-height:30px !important; align-items:flex-start !important;
-    justify-content:flex-start !important; text-align:left !important;
-    white-space:normal !important; padding:2px 0 !important;
-    border:0 !important; background:transparent !important; box-shadow:none !important;
+    justify-content:flex-start !important; gap:8px !important;
+    text-align:left !important; white-space:normal !important;
+    padding:2px 0 !important; border:0 !important;
+    background:transparent !important; box-shadow:none !important;
+}}
+.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button::before {{
+    content:"1" !important;
+    display:inline-flex !important; flex:0 0 22px !important;
+    width:22px !important; height:22px !important;
+    align-items:center !important; justify-content:center !important;
+    box-sizing:border-box !important; border-radius:50% !important;
+    background:#0066A6 !important; color:#FFFFFF !important;
+    font-size:11px !important; font-weight:850 !important;
+    line-height:1 !important;
 }}
 .st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button:hover {{
     border:0 !important; background:transparent !important;
     box-shadow:none !important; text-decoration:underline !important;
 }}
 .st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button > div {{
-    display:flex !important; width:100% !important; align-items:flex-start !important;
+    flex:1 1 auto !important; min-width:0 !important;
+    display:flex !important; align-items:flex-start !important;
     justify-content:flex-start !important; text-align:left !important;
 }}
 .st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button [data-testid="stMarkdownContainer"],
 .st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button p {{
     display:block !important; width:100% !important; margin:0 !important;
-    text-align:left !important; white-space:normal !important; overflow-wrap:anywhere !important;
+    text-align:left !important; white-space:normal !important;
+    overflow-wrap:anywhere !important;
 }}
 </style>
 """, unsafe_allow_html=True)
-        _related_number_col, _related_title_col = st.columns([0.035, 0.965], gap="small")
-        with _related_number_col:
-            st.markdown(
-                '<span style="display:inline-flex;flex:0 0 22px;width:22px;height:22px;'
-                'align-items:center;justify-content:center;border-radius:50%;'
-                'background:#0066A6;color:#FFFFFF;font-size:11px;font-weight:850;line-height:1;">1</span>',
-                unsafe_allow_html=True,
-            )
-        with _related_title_col:
-            if st.button("한국인의 생애주기에서 흑자와 적자 구간은?", key="nta_cumulative_to_lifecycle_report", use_container_width=True):
-                st.session_state["_retirement_explorer_source_id"] = "6051700-00"
-                st.session_state.pop("_retirement_explorer_resource_id", None)
-                _history = st.session_state.get("_retirement_explorer_history", [])
-                if not _history or _history[-1] != "6051700-00":
-                    st.session_state["_retirement_explorer_history"] = _history + ["6051700-00"]
-                st.rerun()
+        if st.button("한국인의 생애주기에서 흑자와 적자 구간은?", key="nta_cumulative_to_lifecycle_report", use_container_width=True):
+            st.session_state["_retirement_explorer_source_id"] = "6051700-00"
+            st.session_state.pop("_retirement_explorer_resource_id", None)
+            _history = st.session_state.get("_retirement_explorer_history", [])
+            if not _history or _history[-1] != "6051700-00":
+                st.session_state["_retirement_explorer_history"] = _history + ["6051700-00"]
+            st.rerun()
 
     else:
         st.info("선택한 자료를 찾을 수 없습니다.")
