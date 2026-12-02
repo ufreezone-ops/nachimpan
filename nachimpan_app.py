@@ -3270,7 +3270,7 @@ def build_official_nta_chart():
         legend=dict(
             orientation="h",
             yanchor="top",
-            y=-0.16,
+            y=-0.10,
             xanchor="center",
             x=0.5,
             font=dict(size=12, color="#64748B"),
