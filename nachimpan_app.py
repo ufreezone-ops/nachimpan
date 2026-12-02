@@ -3206,9 +3206,10 @@ def build_official_nta_chart():
     ))
     fig_official_nta.add_trace(go.Scatter(
         x=official_ages, y=official_cumulative_balance, mode="lines",
+        yaxis="y2",
         line=dict(color="#8B5CF6", width=4.5, dash="solid"),
         name="누적수지(소득-지출 누적)", legendrank=5,
-        hovertemplate="나이: %{x}세<br>누적수지(소득-지출 누적): <b>%{y:.1f}조 원</b><extra></extra>"
+        hovertemplate="나이: %{x}세<br>누적수지(소득-지출 누적): <b>%{y:.1f}조 원·세</b><extra></extra>"
     ))
     fig_official_nta.add_hline(y=0, line_dash="solid", line_color="#475569", line_width=1.5)
     fig_official_nta.add_vline(x=17, line_dash="dash", line_color="#94A3B8", line_width=1.5)
@@ -3236,12 +3237,21 @@ def build_official_nta_chart():
             fixedrange=True
         ),
         yaxis=dict(
-            title=dict(text="연간 수지 및 누적 수지 (조 원)", font=dict(size=12, color="#94A3B8")),
+            title=dict(text="연간 소득·지출·수지 (조 원)", font=dict(size=12, color="#94A3B8")),
             tickfont=dict(size=12, color="#94A3B8"),
             gridcolor="rgba(100, 116, 139, 0.2)",
-            range=[-350, 54],
+            range=[-90, 54],
             zeroline=True,
             zerolinecolor="#475569",
+            fixedrange=True
+        ),
+        yaxis2=dict(
+            title=dict(text="누적 수지 (조 원·세)", font=dict(size=12, color="#A78BFA")),
+            tickfont=dict(size=12, color="#A78BFA"),
+            overlaying="y",
+            side="right",
+            range=[-360, 216],
+            zeroline=False,
             fixedrange=True
         ),
         legend=dict(
