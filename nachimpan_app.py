@@ -3242,7 +3242,7 @@ def build_official_nta_chart():
             gridcolor="rgba(100, 116, 139, 0.2)",
             tickmode="linear", tick0=0, dtick=10,
             tickangle=0,
-            ticklabelstandoff=-4,
+            ticklabelstandoff=-60,
             title=dict(text="연령 (세)", font=dict(size=13, color="#94A3B8"), standoff=8),
             range=[0, 85],
             fixedrange=True
@@ -3270,7 +3270,7 @@ def build_official_nta_chart():
         legend=dict(
             orientation="h",
             yanchor="top",
-            y=-0.20,
+            y=-0.16,
             xanchor="center",
             x=0.5,
             font=dict(size=12, color="#64748B"),
