@@ -3990,22 +3990,22 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
         st.markdown("### 함께 읽을 보고서")
         st.markdown("""
 <style>
-.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] {{ width:100% !important; }}
-.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button {{
+.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] { width:100% !important; }
+.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button {
     display:flex !important; width:100% !important; height:auto !important;
     min-height:30px !important; align-items:flex-start !important;
     justify-content:flex-start !important; text-align:left !important;
     white-space:normal !important; padding:3px 4px !important;
-}}
-.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button > div {{
+}
+.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button > div {
     display:flex !important; width:100% !important; align-items:flex-start !important;
     justify-content:flex-start !important; text-align:left !important;
-}}
+}
 .st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button [data-testid="stMarkdownContainer"],
-.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button p {{
+.st-key-nta_lifecycle_to_cumulative_report [data-testid="stButton"] button p {
     display:block !important; width:100% !important; margin:0 !important;
     text-align:left !important; white-space:normal !important; overflow-wrap:anywhere !important;
-}}
+}
 </style>
 """, unsafe_allow_html=True)
 _related_number_col, _related_title_col = st.columns([0.07, 0.93], gap="small")
@@ -4013,7 +4013,7 @@ with _related_number_col:
     st.markdown(
         '<span style="display:inline-flex;flex:0 0 22px;width:22px;height:22px;'
         'align-items:center;justify-content:center;border-radius:50%;'
-        'background:#0066A6;color:#FFFFFF;font-size:11px;font-weight:850;line-height:1;">1</span>',
+        'background:#0066A6;color:#FFFFFF;font-size:11px;font-weight:850;line-height:1;">2</span>',
         unsafe_allow_html=True,
     )
 with _related_title_col:
@@ -4542,22 +4542,22 @@ with _related_title_col:
         st.markdown("### 함께 읽을 보고서")
         st.markdown("""
 <style>
-.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] {{ width:100% !important; }}
-.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button {{
+.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] { width:100% !important; }
+.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button {
     display:flex !important; width:100% !important; height:auto !important;
     min-height:30px !important; align-items:flex-start !important;
     justify-content:flex-start !important; text-align:left !important;
     white-space:normal !important; padding:3px 4px !important;
-}}
-.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button > div {{
+}
+.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button > div {
     display:flex !important; width:100% !important; align-items:flex-start !important;
     justify-content:flex-start !important; text-align:left !important;
-}}
+}
 .st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button [data-testid="stMarkdownContainer"],
-.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button p {{
+.st-key-nta_cumulative_to_lifecycle_report [data-testid="stButton"] button p {
     display:block !important; width:100% !important; margin:0 !important;
     text-align:left !important; white-space:normal !important; overflow-wrap:anywhere !important;
-}}
+}
 </style>
 """, unsafe_allow_html=True)
 _related_number_col, _related_title_col = st.columns([0.07, 0.93], gap="small")
@@ -4565,7 +4565,7 @@ with _related_number_col:
     st.markdown(
         '<span style="display:inline-flex;flex:0 0 22px;width:22px;height:22px;'
         'align-items:center;justify-content:center;border-radius:50%;'
-        'background:#0066A6;color:#FFFFFF;font-size:11px;font-weight:850;line-height:1;">2</span>',
+        'background:#0066A6;color:#FFFFFF;font-size:11px;font-weight:850;line-height:1;">1</span>',
         unsafe_allow_html=True,
     )
 with _related_title_col:
