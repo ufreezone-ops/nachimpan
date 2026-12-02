@@ -3121,6 +3121,18 @@ def build_official_nta_chart():
     official_expense = [4, 5, 18, 20, 22, 15, 19, 18, 22, 20, 19, 23, 20, 24, 26, 23, 23, 25, 16, 11, 7, 5]
     official_net_balance = [i - e for e, i in zip(official_expense, official_income)]
 
+    # 기존 전국 단위 연간 수지 곡선을 연령별로 누적한다.
+    # 연령 표본점 사이의 수지는 선형으로 이어진다고 보고 사다리꼴 적분을 적용한다.
+    official_cumulative_balance = [0.0]
+    for idx in range(1, len(official_ages)):
+        age_width = official_ages[idx] - official_ages[idx - 1]
+        interval_surplus = (
+            (official_net_balance[idx - 1] + official_net_balance[idx]) / 2
+        ) * age_width
+        official_cumulative_balance.append(
+            official_cumulative_balance[-1] + interval_surplus
+        )
+
     # 적자(양수)와 흑자(음수) 면적을 0선에서 분리하고,
     # 부호가 바뀌는 지점은 두 곡선의 선형 교차점으로 보정합니다.
     def _signed_area_segments(values, positive=True):
@@ -3192,6 +3204,13 @@ def build_official_nta_chart():
         name="소득(노동소득)", legendrank=1,
         hovertemplate="나이: %{x}세<br>소득(노동소득): <b>%{y:.1f}조 원</b><extra></extra>"
     ))
+    fig_official_nta.add_trace(go.Scatter(
+        x=official_ages, y=official_cumulative_balance, mode="lines",
+        yaxis="y2",
+        line=dict(color="#A78BFA", width=3, dash="dot"),
+        name="누적 수지(0세부터)", legendrank=5,
+        hovertemplate="나이: %{x}세<br>0세부터 누적 수지: <b>%{y:.1f}조 원</b><extra></extra>"
+    ))
     fig_official_nta.add_hline(y=0, line_dash="solid", line_color="#475569", line_width=1.5)
     fig_official_nta.add_vline(x=17, line_dash="dash", line_color="#94A3B8", line_width=1.5)
     fig_official_nta.add_vline(x=65, line_dash="dash", line_color="#94A3B8", line_width=1.5)
@@ -3204,7 +3223,7 @@ def build_official_nta_chart():
 
     fig_official_nta.update_layout(
         height=390,
-        margin=dict(l=20, r=20, t=45, b=80),
+        margin=dict(l=20, r=62, t=45, b=80),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(color="#E2E8F0", size=13),
@@ -3222,6 +3241,16 @@ def build_official_nta_chart():
             tickfont=dict(size=12, color="#94A3B8"),
             gridcolor="rgba(100, 116, 139, 0.2)",
             range=[-22, 54],
+            fixedrange=True
+        ),
+        yaxis2=dict(
+            title=dict(text="누적 수지 (조 원)", font=dict(size=12, color="#A78BFA")),
+            overlaying="y",
+            side="right",
+            tickfont=dict(size=11, color="#A78BFA"),
+            showgrid=False,
+            zeroline=True,
+            zerolinecolor="rgba(167, 139, 250, 0.45)",
             fixedrange=True
         ),
         legend=dict(
@@ -4333,105 +4362,21 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
         st.markdown("""
 **연령별 노동소득과 소비 차액의 누적 수지**
 
-각 연령의 1인당 노동소득에서 소비를 뺀 금액을 0세부터 매년 더했습니다. 따라서 28세에 처음 연간 흑자가 발생하더라도, 그 이전까지 쌓인 적자가 사라지는 것은 아닙니다.
+기존 전국 단위 국민이전계정 차트에 누적 수지 선을 함께 표시합니다. 연간 소득·소비 차액과 누적 수지는 모두 기존 차트와 같은 전국 규모(조 원) 기준입니다.
+
+누적선은 기존 연령별 소득·소비 곡선의 차액을 이용해 0세부터 누적했습니다. 연령 표본점 사이의 값은 선형으로 보간했으며, 1인당 환산이나 별도의 인구수 배율은 적용하지 않았습니다.
 """)
-        _explorer_nta_cumulative_path = os.path.join(
-            "data", "기준데이터",
-            "연령별_누적노동잉여_2024_국민이전계정.csv"
+        st.plotly_chart(
+            build_official_nta_chart(),
+            use_container_width=True,
+            config={
+                "displayModeBar": False,
+                "scrollZoom": False,
+                "doubleClick": False,
+                "showAxisDragHandles": False,
+            },
+            key="retirement_explorer_nta_cumulative_chart",
         )
-        if os.path.exists(_explorer_nta_cumulative_path):
-            _explorer_nta_df = pd.read_csv(_explorer_nta_cumulative_path)
-            _explorer_nta_df["age"] = pd.to_numeric(
-                _explorer_nta_df["age"], errors="coerce"
-            )
-            _explorer_nta_df = _explorer_nta_df.sort_values("age").copy()
-            _explorer_nta_df["annual_labor_surplus_thousand_won"] = (
-                pd.to_numeric(_explorer_nta_df["labor_income_thousand_won"], errors="coerce")
-                - pd.to_numeric(_explorer_nta_df["consumption_thousand_won"], errors="coerce")
-            )
-            _explorer_nta_df["cumulative_labor_surplus_eok"] = (
-                _explorer_nta_df["annual_labor_surplus_thousand_won"].cumsum() / 100000
-            )
-            _explorer_nta_fig = go.Figure()
-            _explorer_nta_lifecycle_df = _explorer_nta_df[
-                _explorer_nta_df["age"] >= 0
-            ].copy()
-            _explorer_nta_fig.add_trace(go.Scatter(
-                x=_explorer_nta_lifecycle_df["age"],
-                y=_explorer_nta_lifecycle_df["cumulative_labor_surplus_eok"],
-                customdata=_explorer_nta_lifecycle_df["age_label"],
-                mode="lines",
-                name="0세부터 누적",
-                line=dict(color="#F59E0B", width=3, dash="solid", shape="linear"),
-                hovertemplate=(
-                    "연령: %{customdata}<br>"
-                    "0세부터 누적 수지: <b>%{y:,.2f}억 원</b>"
-                    "<extra></extra>"
-                ),
-            ))
-            _explorer_nta_fig.add_hline(
-                y=0, line_color="#CBD5E1", line_width=1.4,
-                line_dash="solid"
-            )
-            _explorer_nta_fig.update_layout(
-                height=390,
-                margin=dict(l=12, r=12, t=28, b=48),
-                paper_bgcolor="rgba(0,0,0,0)",
-                plot_bgcolor="rgba(0,0,0,0)",
-                font=dict(color="#E2E8F0", size=12),
-                xaxis=dict(
-                    title="연령", range=[0, 85], tickmode="linear",
-                    tick0=0, dtick=10,
-                    gridcolor="rgba(100, 116, 139, 0.18)",
-                    fixedrange=True,
-                ),
-                yaxis=dict(
-                    title="누적 수지 (억 원)", range=[-8.5, 0.5], dtick=2,
-                    gridcolor="rgba(100, 116, 139, 0.18)",
-                    zeroline=False, fixedrange=True,
-                ),
-                hovermode="x",
-                clickmode="event",
-                legend=dict(
-                    orientation="h", yanchor="bottom", y=1.02,
-                    xanchor="left", x=0,
-                ),
-            )
-            st.plotly_chart(
-                _explorer_nta_fig,
-                use_container_width=True,
-                key="retirement_explorer_nta_cumulative_chart",
-                config={"displayModeBar": False, "scrollZoom": False},
-            )
-            st.markdown("""
-- **28세:** 그해 처음 연간 흑자(+약 **157만 원**)가 발생하지만, 0세부터의 누적 수지는 약 **-7억 6,745만 원**입니다. 이전 연령의 적자가 그대로 남아 있기 때문입니다.
-- **27세:** 누적 적자는 약 **-7억 6,902만 원**까지 깊어집니다.
-- **60세:** 연간 흑자가 이어지면서 누적 적자 규모는 약 **-3억 6,359만 원**까지 줄어듭니다.
-- **61세 이후:** 연간 수지가 다시 적자로 돌아서면서 누적 적자도 다시 커집니다.
-- **85세 이상:** 누적 수지는 약 **-8억 587만 원**입니다.
-
-**이 그래프가 말해주는 것**
-
-28세에 연간 흑자가 시작된다는 사실과, 그 시점까지의 생애 누적 수지가 흑자라는 것은 전혀 다른 이야기입니다. 0세부터 27세까지 쌓인 적자를 28세 이후의 연간 흑자가 조금씩 메워가지만, 이 자료에서는 85세 이상까지 누적 수지가 0을 넘지 않습니다.
-
-> **해석할 때 주의할 점:** 이 누적 수지는 실제 개인의 예금·투자자산 잔액이나 순자산이 아닙니다. 연령별 1인당 평균 노동소득과 소비의 차이를 0세부터 한 생애 경로처럼 합산한 값입니다. 공적·사적 이전, 자산소득, 투자수익, 주택 등 자산의 취득·처분은 포함하지 않습니다. 따라서 누적 적자를 개인이 실제로 부담한 부채로 해석해서도 안 됩니다.
-
-자료: 국가데이터처 「2024년 국민이전계정」 연령별 1인 규모 원자료. 단위는 1인당 연간 천 원이며, 85세 이상은 집단 구간입니다. [원자료 CSV](https://github.com/ufreezone-ops/nachimpan/blob/dev/data/원자료/생애주기적자_1인규모_2024.csv) · [가공 데이터 및 산출방법](https://github.com/ufreezone-ops/nachimpan/blob/dev/data/기준데이터/연령별_누적노동잉여_2024_국민이전계정_README.md)
-""")
-            st.markdown("**연령별 연간 흑자·적자 — 원본 그래프**")
-            st.plotly_chart(
-                build_official_nta_chart(),
-                use_container_width=True,
-                config={
-                    "displayModeBar": False,
-                    "scrollZoom": False,
-                    "doubleClick": False,
-                    "showAxisDragHandles": False,
-                },
-                key="retirement_explorer_nta_annual_chart",
-            )
-        else:
-            st.info("국민이전계정 누적 노동잉여 기준데이터 파일을 찾지 못했습니다. data/기준데이터 파일을 확인해 주세요.")
     else:
         st.info("선택한 자료를 찾을 수 없습니다.")
 
@@ -11284,174 +11229,72 @@ elif selected_page == "통계":
             st.markdown("""
 **연령별 노동소득과 소비 차액의 누적 수지**
 
-각 연령의 1인당 노동소득에서 소비를 뺀 금액을 0세부터 매년 더했습니다. 따라서 28세에 처음 연간 흑자가 발생하더라도, 그 이전까지 쌓인 적자가 사라지는 것은 아닙니다.
+기존 전국 단위 국민이전계정 차트에 연간 수지와 누적 수지를 함께 표시합니다. 두 선은 같은 전국 규모(조 원) 기준이며, 누적 수지는 오른쪽 보조 세로축에서 읽습니다.
+
+누적선은 기존 연령별 소득과 소비 곡선의 차액을 0세부터 누적한 값입니다. 연령 표본점 사이의 값은 선형으로 보간했으며, 1인당 환산이나 별도의 인구수 배율은 적용하지 않았습니다.
     """)
-
-            nta_cumulative_path = os.path.join(
-                "data", "기준데이터",
-                "연령별_누적노동잉여_2024_국민이전계정.csv"
+            st.plotly_chart(
+                build_official_nta_chart(),
+                use_container_width=True,
+                key="nta_cumulative_chart",
+                config={"displayModeBar": False, "scrollZoom": False},
             )
-            if os.path.exists(nta_cumulative_path):
-                nta_cumulative_df = pd.read_csv(nta_cumulative_path)
-                nta_cumulative_df["age"] = pd.to_numeric(
-                    nta_cumulative_df["age"], errors="coerce"
-                )
-                nta_cumulative_df = nta_cumulative_df.sort_values("age").copy()
-                nta_cumulative_df["annual_labor_surplus_thousand_won"] = (
-                    pd.to_numeric(nta_cumulative_df["labor_income_thousand_won"], errors="coerce")
-                    - pd.to_numeric(nta_cumulative_df["consumption_thousand_won"], errors="coerce")
-                )
-                nta_cumulative_df["cumulative_labor_surplus_eok"] = (
-                    nta_cumulative_df["annual_labor_surplus_thousand_won"].cumsum() / 100000
-                )
 
-                fig_nta_cumulative = go.Figure()
+            # 차트 전체 영역을 하나의 통계자료 연결 요소로 사용
+            _nta_cumulative_click_bridge = _EVENT_BUBBLE_CLICK_BRIDGE(
+                data={
+                    "graph_selector": ".st-key-nta_cumulative_chart .js-plotly-plot",
+                    "container_selector": ".st-key-nta_cumulative_chart",
+                    "click_anywhere": True,
+                    "target_names": [],
+                },
+                key="nta_cumulative_chart_click_bridge",
+                on_bridge_status_change=lambda: None,
+                on_click_probe_change=lambda: None,
+                on_clicked_event_change=lambda: None,
+                on_clicked_retirement_annotation_change=lambda: None,
+                on_clicked_cumulative_chart_change=lambda: None,
+            )
+            if _nta_cumulative_click_bridge.clicked_cumulative_chart:
+                st.session_state["_nta_cumulative_report_open"] = True
 
-                # 0세부터 매년 노동소득-소비를 누적
-                nta_lifecycle_df = nta_cumulative_df[
-                    nta_cumulative_df["age"] >= 0
-                ].copy()
-                fig_nta_cumulative.add_trace(go.Scatter(
-                    x=nta_lifecycle_df["age"],
-                    y=nta_lifecycle_df["cumulative_labor_surplus_eok"],
-                    customdata=nta_lifecycle_df["age_label"],
-                    mode="lines",
-                    name="0세부터 누적",
-                    line=dict(color="#F59E0B", width=3, dash="solid", shape="linear"),
-                    hovertemplate=(
-                        "연령: %{customdata}<br>"
-                        "0세부터 누적 수지: <b>%{y:,.2f}억 원</b>"
-                        "<extra></extra>"
-                    ),
-                ))
-
-
-                fig_nta_cumulative.add_hline(
-                    y=0, line_color="#CBD5E1", line_width=1.4,
-                    line_dash="solid"
-                )
-                fig_nta_cumulative.update_layout(
-                    height=390,
-                    margin=dict(l=12, r=12, t=28, b=48),
-                    paper_bgcolor="rgba(0,0,0,0)",
-                    plot_bgcolor="rgba(0,0,0,0)",
-                    font=dict(color="#E2E8F0", size=12),
-                    xaxis=dict(
-                        title="연령",
-                        range=[0, 85],
-                        tickmode="linear",
-                        tick0=0,
-                        dtick=10,
-                        gridcolor="rgba(100, 116, 139, 0.18)",
-                        fixedrange=True,
-                    ),
-                    yaxis=dict(
-                        title="누적 수지 (억 원)",
-                        range=[-8.5, 0.5],
-                        dtick=2,
-                        gridcolor="rgba(100, 116, 139, 0.18)",
-                        zeroline=False,
-                        fixedrange=True,
-                    ),
-                    hovermode="x",
-                    clickmode="event",
-                    legend=dict(
-                        orientation="h",
-                        yanchor="bottom",
-                        y=1.02,
-                        xanchor="left",
-                        x=0,
-                    ),
-                )
-                st.plotly_chart(
-                    fig_nta_cumulative,
-                    use_container_width=True,
-                    key="nta_cumulative_chart",
-                    config={"displayModeBar": False, "scrollZoom": False},
-                )
-
-                # 차트 전체 영역을 하나의 통계자료 연결 요소로 사용
-                _nta_cumulative_click_bridge = _EVENT_BUBBLE_CLICK_BRIDGE(
-                    data={
-                        "graph_selector": ".st-key-nta_cumulative_chart .js-plotly-plot",
-                        "container_selector": ".st-key-nta_cumulative_chart",
-                        "click_anywhere": True,
-                        "target_names": [],
-                    },
-                    key="nta_cumulative_chart_click_bridge",
-                    on_bridge_status_change=lambda: None,
-                    on_click_probe_change=lambda: None,
-                    on_clicked_event_change=lambda: None,
-                    on_clicked_retirement_annotation_change=lambda: None,
-                    on_clicked_cumulative_chart_change=lambda: None,
-                )
-                if _nta_cumulative_click_bridge.clicked_cumulative_chart:
-                    st.session_state["_nta_cumulative_report_open"] = True
-
-                if st.session_state.get("_nta_cumulative_report_open", False):
-                    @st.dialog("관련 통계자료")
-                    def _show_nta_cumulative_reports():
-                        st.caption("이 차트의 해석과 산출 근거를 함께 살펴볼 수 있는 자료입니다.")
-                        _nta_cumulative_reports = [
-                            (_master_report_display("6050200-00"), "6050200-00"),
-                            (_master_report_display("6051200-00"), "6051200-00"),
-                            (_master_report_display("6051400-00"), "6051400-00"),
-                        ]
-                        for _report_title, _report_id in _nta_cumulative_reports:
-                            if st.button(
-                                f"🧭 {_report_title}",
-                                key=f"nta_cumulative_report_{_report_id}",
-                                use_container_width=True,
-                            ):
-                                st.session_state["_nta_cumulative_report_open"] = False
-                                _open_source_reference(
-                                    _report_id,
-                                    "통계",
-                                    "nta-cumulative-chart-origin",
-                                )
-                                st.rerun()
+            if st.session_state.get("_nta_cumulative_report_open", False):
+                @st.dialog("관련 통계자료")
+                def _show_nta_cumulative_reports():
+                    st.caption("이 차트의 해석과 산출 근거를 함께 살펴볼 수 있는 자료입니다.")
+                    _nta_cumulative_reports = [
+                        (_master_report_display("6050200-00"), "6050200-00"),
+                        (_master_report_display("6051200-00"), "6051200-00"),
+                        (_master_report_display("6051400-00"), "6051400-00"),
+                    ]
+                    for _report_title, _report_id in _nta_cumulative_reports:
                         if st.button(
-                            "닫기",
-                            key="nta_cumulative_report_close",
+                            f"🧭 {_report_title}",
+                            key=f"nta_cumulative_report_{_report_id}",
                             use_container_width=True,
                         ):
                             st.session_state["_nta_cumulative_report_open"] = False
+                            _open_source_reference(
+                                _report_id,
+                                "통계",
+                                "nta-cumulative-chart-origin",
+                            )
                             st.rerun()
+                    if st.button(
+                        "닫기",
+                        key="nta_cumulative_report_close",
+                        use_container_width=True,
+                    ):
+                        st.session_state["_nta_cumulative_report_open"] = False
+                        st.rerun()
 
-                    _show_nta_cumulative_reports()
+                _show_nta_cumulative_reports()
 
-                st.markdown("""
-- **20세:** 20세의 연간 수지를 반영한 누적액은 약 **-2,561만 원**입니다.
-- **39세:** 약 **-57만 원**으로 아직 누적 적자 상태입니다.
-- **40세:** 처음으로 누적 흑자로 전환합니다.
-- **60세:** 약 **2억 9,695만 원**으로 누적액이 가장 높아집니다.
-- **79세:** 약 **934만 원**의 누적 흑자가 남아 있습니다.
-- **80세:** 약 **-1,504만 원**으로 다시 누적 적자로 전환합니다.
-- **85세 이상:** 누적 노동잉여는 약 **-1억 4,533만 원**입니다.
+            st.markdown("""
+> **해석할 때 주의할 점:** 누적 수지는 연령별 노동소득과 소비 차액을 합산한 흐름입니다. 실제 가계의 예금·투자자산 잔액이나 순자산을 뜻하지 않으며, 공적·사적 이전과 자산소득 등은 이 차액에 포함되어 있지 않습니다.
 
-**이 그래프가 말해주는 것**
-
-한 해의 소득이 줄어드는 것과 곧바로 생계가 어려워지는 것은 같은 일이 아닙니다. 일하는 시기에 소비보다 더 많이 벌어 쌓은 잉여가 이후의 연간 적자를 일정 기간 메워줄 수 있기 때문입니다. 그래서 연간 수지뿐 아니라 생애 전체의 누적 흐름도 함께 볼 필요가 있습니다.
-
-> **해석할 때 주의할 점:** 이 누적 노동잉여는 실제 개인의 예금·투자자산 잔액이나 순자산이 아닙니다. 연령별 1인당 평균 노동소득과 소비의 차이를 가상의 생애 경로로 합산한 값입니다. 공적·사적 이전, 자산소득, 투자수익, 주택 등 자산의 취득·처분은 포함하지 않습니다. 따라서 플러스 금액을 실제 보유자산으로 해석해서는 안 됩니다.
-
-자료: 국가데이터처 「2024년 국민이전계정」 연령별 1인 규모 원자료. 단위는 1인당 연간 천 원이며, 85세 이상은 집단 구간입니다. [원자료 CSV](https://github.com/ufreezone-ops/nachimpan/blob/dev/data/원자료/생애주기적자_1인규모_2024.csv) · [가공 데이터 및 산출방법](https://github.com/ufreezone-ops/nachimpan/blob/dev/data/기준데이터/연령별_누적노동잉여_2024_국민이전계정_README.md)
+자료: 국가데이터처 「2024년 국민이전계정」. 차트의 원래 전국 단위 연령별 소득·소비 곡선을 사용했습니다.
     """)
-                st.markdown("**연령별 연간 흑자·적자 — 원본 그래프**")
-                st.plotly_chart(
-                    build_official_nta_chart(),
-                    use_container_width=True,
-                    config={
-                        "displayModeBar": False,
-                        "scrollZoom": False,
-                        "doubleClick": False,
-                        "showAxisDragHandles": False,
-                    },
-                    key="nta_cumulative_report_annual_chart",
-                )
-            else:
-                st.info("국민이전계정 누적 노동잉여 기준데이터 파일을 찾지 못했습니다. data/기준데이터 파일을 확인해 주세요.")
-
         #--------------------------------------------------------
         # 6.06.04.00 | NCH-0002
         #--------------------------------------------------------
