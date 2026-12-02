@@ -4008,21 +4008,21 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 }
 </style>
 """, unsafe_allow_html=True)
-_related_number_col, _related_title_col = st.columns([0.07, 0.93], gap="small")
-with _related_number_col:
-    st.markdown(
+        _related_number_col, _related_title_col = st.columns([0.07, 0.93], gap="small")
+        with _related_number_col:
+        st.markdown(
         '<span style="display:inline-flex;flex:0 0 22px;width:22px;height:22px;'
         'align-items:center;justify-content:center;border-radius:50%;'
         'background:#0066A6;color:#FFFFFF;font-size:11px;font-weight:850;line-height:1;">2</span>',
         unsafe_allow_html=True,
-    )
-with _related_title_col:
-    if st.button("누적으로 본 생애주기 흑자와 적자", key="nta_lifecycle_to_cumulative_report", use_container_width=True):
+        )
+        with _related_title_col:
+        if st.button("누적으로 본 생애주기 흑자와 적자", key="nta_lifecycle_to_cumulative_report", use_container_width=True):
         st.session_state["_retirement_explorer_source_id"] = "6050200-00"
         st.session_state.pop("_retirement_explorer_resource_id", None)
         _history = st.session_state.get("_retirement_explorer_history", [])
         if not _history or _history[-1] != "6050200-00":
-            st.session_state["_retirement_explorer_history"] = _history + ["6050200-00"]
+        st.session_state["_retirement_explorer_history"] = _history + ["6050200-00"]
         st.rerun()
     elif source_id == "6051900-00":
         st.markdown("""
