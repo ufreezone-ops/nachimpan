@@ -3925,32 +3925,6 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 - **61세** - 소비가 노동소득을 다시 넘어 흑자로부터 적자로 전환합니다.
 
 """)
-        st.plotly_chart(
-            build_official_nta_chart(),
-            use_container_width=True,
-            config={
-                "displayModeBar": False,
-                "scrollZoom": False,
-                "doubleClick": False,
-                "showAxisDragHandles": False,
-            },
-            key="retirement_report_nta_lifecycle_chart",
-        )
-        # 공식 생애주기 그래프 범례의 테마별 글자 대비
-        st.markdown("""
-<style>
-@media (prefers-color-scheme: light) {
-    .st-key-retirement_report_nta_lifecycle_chart .legendtext {
-        fill: #64748B !important;
-    }
-}
-@media (prefers-color-scheme: dark) {
-    .st-key-retirement_report_nta_lifecycle_chart .legendtext {
-        fill: #94A3B8 !important;
-    }
-}
-</style>
-""", unsafe_allow_html=True)
         st.markdown("""
 ### 생애주기 흑자와 적자란?
 
@@ -3986,6 +3960,32 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 
 자료: 국가데이터처 「2024년 국민이전계정」(2026. 9. 17. 발표). [보도자료](https://mods.go.kr/board.es?act=view&bid=11898&list_no=447028&mid=a10301130100) · [원문 PDF](https://mods.go.kr/boardDownload.es?bid=11898&list_no=447028&seq=3)
 """)
+        st.plotly_chart(
+            build_official_nta_chart(),
+            use_container_width=True,
+            config={
+                "displayModeBar": False,
+                "scrollZoom": False,
+                "doubleClick": False,
+                "showAxisDragHandles": False,
+            },
+            key="retirement_report_nta_lifecycle_chart",
+        )
+        # 공식 생애주기 그래프 범례의 테마별 글자 대비
+        st.markdown("""
+<style>
+@media (prefers-color-scheme: light) {
+    .st-key-retirement_report_nta_lifecycle_chart .legendtext {
+        fill: #64748B !important;
+    }
+}
+@media (prefers-color-scheme: dark) {
+    .st-key-retirement_report_nta_lifecycle_chart .legendtext {
+        fill: #94A3B8 !important;
+    }
+}
+</style>
+""", unsafe_allow_html=True)
         st.markdown("---")
         st.markdown("### 함께 읽을 보고서")
         st.markdown("""
