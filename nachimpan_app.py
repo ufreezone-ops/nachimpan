@@ -3884,7 +3884,7 @@ def _render_retirement_explorer_report(source_id):
                 """, unsafe_allow_html=True)
     elif source_id == "6051000-00":
         st.markdown("""
-**은퇴를 몇 살로 생각하더라도, 실제 사회에서는 그 이후에도 일하는 사람이 적지 않습니다.** 이 자료는 개인의 은퇴 희망 연령과 사회의 고령층 근로 현실을 비교해 보기 위한 참고 자료입니다.
+**고령층은 몇 살까지 일하고, 얼마나 벌까요?** 이 자료는 고령층의 근로 현실과 계속 일하고 싶은 연령, 연령대별 임금근로소득을 함께 살펴봅니다.
 
 ### ① 고령층의 현재 고용 상황 — 2026년 5월
 
@@ -3919,9 +3919,79 @@ def _render_retirement_explorer_report(source_id):
 
 여기서 '가장 오래 근무한 일자리를 그만둔 나이'는 모든 경제활동을 끝낸 나이가 아닙니다. 주된 일자리에서 이탈한 뒤 다른 일자리나 자영업 등으로 근로를 이어갈 수 있습니다. 주된 일자리의 퇴직과 생애 전체의 노동 종료를 구분해야 합니다.
 
-### ④ 연령대별 임금근로일자리 평균보수 — 그래프의 보라색 점선
+### ④ 연령대별 소득은 어떻게 달라질까?
 
-나침반의 '우리 가정 생애 소득(예상)' 그래프에 표시한 보라색 점선은 국가데이터처 「2024년 임금근로일자리 소득(보수) 결과」의 성별·연령대별 월평균 보수입니다. 그래프에서는 월평균 보수에 12를 곱해 연환산 참고값으로 표시합니다.
+국가데이터처 「2024년 임금근로일자리 소득(보수) 결과」의 성별·연령대별 월평균 보수를 그래프로 비교했습니다.
+
+```python
+_older_work_ages = ["20대", "30대", "40대", "50대", "60대", "70세 이상"]
+_older_work_total = [271, 397, 469, 445, 293, 165]
+_older_work_men = [286, 428, 544, 548, 362, 234]
+_older_work_women = [255, 354, 363, 306, 200, 95]
+_older_work_total_rounded = [int(round(v / 10) * 10) for v in _older_work_total]
+
+_older_work_fig = go.Figure()
+_older_work_fig.add_trace(go.Bar(
+    x=_older_work_ages,
+    y=_older_work_total,
+    name="전체",
+    marker_color="#3977A8",
+    text=[f"{v:,}" for v in _older_work_total_rounded],
+    textposition="outside",
+    textfont=dict(size=12),
+    hovertemplate="%{x}<br>전체 월평균 보수: %{y:,}만 원<extra></extra>",
+))
+_older_work_fig.add_trace(go.Scatter(
+    x=_older_work_ages,
+    y=_older_work_men,
+    name="남성",
+    mode="lines+markers",
+    line=dict(color="#D28A38", width=2.5),
+    marker=dict(size=7),
+    hovertemplate="%{x}<br>남성 월평균 보수: %{y:,}만 원<extra></extra>",
+))
+_older_work_fig.add_trace(go.Scatter(
+    x=_older_work_ages,
+    y=_older_work_women,
+    name="여성",
+    mode="lines+markers",
+    line=dict(color="#A66B9A", width=2.5),
+    marker=dict(size=7),
+    hovertemplate="%{x}<br>여성 월평균 보수: %{y:,}만 원<extra></extra>",
+))
+_older_work_fig.update_layout(
+    height=360,
+    margin=dict(l=8, r=8, t=34, b=8),
+    plot_bgcolor="rgba(0,0,0,0)",
+    paper_bgcolor="rgba(0,0,0,0)",
+    font=dict(size=12),
+    legend=dict(orientation="h", y=1.12, x=0, xanchor="left"),
+    bargap=0.42,
+    yaxis=dict(
+        title=None,
+        showgrid=False,
+        zeroline=False,
+        showline=False,
+        ticks="outside",
+        rangemode="tozero",
+    ),
+    xaxis=dict(
+        title=None,
+        showgrid=False,
+        zeroline=False,
+        showline=False,
+        tickfont=dict(size=12),
+    ),
+)
+st.plotly_chart(
+    _older_work_fig,
+    use_container_width=True,
+    config={"displayModeBar": False, "scrollZoom": False},
+    key="older_work_income_mixed_chart",
+)
+```
+
+전체 평균보수는 막대로, 남성과 여성은 수치 라벨 없이 꺾은선으로 표시했습니다. 막대 위 숫자만 10만 원 단위로 반올림했으며, 그래프의 실제 값과 아래 표의 원자료 값은 반올림하지 않았습니다.
 
 | 연령대 | 전체 | 남성 | 여성 |
 |---|---:|---:|---:|
@@ -11672,7 +11742,7 @@ elif selected_page == "통계":
         st.markdown('<div id="stats-anchor-older-work" style="scroll-margin-top: 150px;"></div>', unsafe_allow_html=True)
         with st.popover(_stats_label("6051000-00")):
             st.markdown("""
-**은퇴를 몇 살로 생각하더라도, 실제 사회에서는 그 이후에도 일하는 사람이 적지 않습니다.** 이 자료는 개인의 은퇴 희망 연령과 사회의 고령층 근로 현실을 비교해 보기 위한 참고 자료입니다.
+**고령층은 몇 살까지 일하고, 얼마나 벌까요?** 이 자료는 고령층의 근로 현실과 계속 일하고 싶은 연령, 연령대별 임금근로소득을 함께 살펴봅니다.
 
 ### ① 고령층의 현재 고용 상황 — 2026년 5월
 
@@ -11707,9 +11777,79 @@ elif selected_page == "통계":
 
 여기서 '가장 오래 근무한 일자리를 그만둔 나이'는 모든 경제활동을 끝낸 나이가 아닙니다. 주된 일자리에서 이탈한 뒤 다른 일자리나 자영업 등으로 근로를 이어갈 수 있습니다. 주된 일자리의 퇴직과 생애 전체의 노동 종료를 구분해야 합니다.
 
-### ④ 연령대별 임금근로일자리 평균보수 — 그래프의 보라색 점선
+### ④ 연령대별 소득은 어떻게 달라질까?
 
-나침반의 '우리 가정 생애 소득(예상)' 그래프에 표시한 보라색 점선은 국가데이터처 「2024년 임금근로일자리 소득(보수) 결과」의 성별·연령대별 월평균 보수입니다. 그래프에서는 월평균 보수에 12를 곱해 연환산 참고값으로 표시합니다.
+국가데이터처 「2024년 임금근로일자리 소득(보수) 결과」의 성별·연령대별 월평균 보수를 그래프로 비교했습니다.
+
+```python
+_older_work_ages = ["20대", "30대", "40대", "50대", "60대", "70세 이상"]
+_older_work_total = [271, 397, 469, 445, 293, 165]
+_older_work_men = [286, 428, 544, 548, 362, 234]
+_older_work_women = [255, 354, 363, 306, 200, 95]
+_older_work_total_rounded = [int(round(v / 10) * 10) for v in _older_work_total]
+
+_older_work_fig = go.Figure()
+_older_work_fig.add_trace(go.Bar(
+    x=_older_work_ages,
+    y=_older_work_total,
+    name="전체",
+    marker_color="#3977A8",
+    text=[f"{v:,}" for v in _older_work_total_rounded],
+    textposition="outside",
+    textfont=dict(size=12),
+    hovertemplate="%{x}<br>전체 월평균 보수: %{y:,}만 원<extra></extra>",
+))
+_older_work_fig.add_trace(go.Scatter(
+    x=_older_work_ages,
+    y=_older_work_men,
+    name="남성",
+    mode="lines+markers",
+    line=dict(color="#D28A38", width=2.5),
+    marker=dict(size=7),
+    hovertemplate="%{x}<br>남성 월평균 보수: %{y:,}만 원<extra></extra>",
+))
+_older_work_fig.add_trace(go.Scatter(
+    x=_older_work_ages,
+    y=_older_work_women,
+    name="여성",
+    mode="lines+markers",
+    line=dict(color="#A66B9A", width=2.5),
+    marker=dict(size=7),
+    hovertemplate="%{x}<br>여성 월평균 보수: %{y:,}만 원<extra></extra>",
+))
+_older_work_fig.update_layout(
+    height=360,
+    margin=dict(l=8, r=8, t=34, b=8),
+    plot_bgcolor="rgba(0,0,0,0)",
+    paper_bgcolor="rgba(0,0,0,0)",
+    font=dict(size=12),
+    legend=dict(orientation="h", y=1.12, x=0, xanchor="left"),
+    bargap=0.42,
+    yaxis=dict(
+        title=None,
+        showgrid=False,
+        zeroline=False,
+        showline=False,
+        ticks="outside",
+        rangemode="tozero",
+    ),
+    xaxis=dict(
+        title=None,
+        showgrid=False,
+        zeroline=False,
+        showline=False,
+        tickfont=dict(size=12),
+    ),
+)
+st.plotly_chart(
+    _older_work_fig,
+    use_container_width=True,
+    config={"displayModeBar": False, "scrollZoom": False},
+    key="older_work_income_mixed_chart",
+)
+```
+
+전체 평균보수는 막대로, 남성과 여성은 수치 라벨 없이 꺾은선으로 표시했습니다. 막대 위 숫자만 10만 원 단위로 반올림했으며, 그래프의 실제 값과 아래 표의 원자료 값은 반올림하지 않았습니다.
 
 | 연령대 | 전체 | 남성 | 여성 |
 |---|---:|---:|---:|
