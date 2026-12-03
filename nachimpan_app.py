@@ -11848,7 +11848,7 @@ st.plotly_chart(
     _older_work_fig,
     use_container_width=True,
     config={"displayModeBar": False, "scrollZoom": False},
-    key="older_work_income_mixed_chart",
+    key="older_work_income_stats_chart",
 )
 
 st.markdown("""
