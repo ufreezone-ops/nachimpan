@@ -11410,6 +11410,32 @@ elif selected_page == "통계":
         #--------------------------------------------------------
         st.markdown('<div id="stats-anchor-nta-generational" style="scroll-margin-top: 150px;"></div>', unsafe_allow_html=True)
         with st.popover(_stats_label("6051700-00")):
+            # 보고서 본문보다 공식 NTA 차트를 먼저 보여 시각적 핵심을 앞세운다.
+            st.plotly_chart(
+                build_official_nta_chart(),
+                use_container_width=True,
+                config={
+                    "displayModeBar": False,
+                    "scrollZoom": False,
+                    "doubleClick": False,
+                    "showAxisDragHandles": False,
+                },
+                key="stats_report_nta_lifecycle_chart",
+            )
+            st.markdown("""
+<style>
+@media (prefers-color-scheme: light) {
+    .st-key-stats_report_nta_lifecycle_chart .legendtext {
+        fill: #64748B !important;
+    }
+}
+@media (prefers-color-scheme: dark) {
+    .st-key-stats_report_nta_lifecycle_chart .legendtext {
+        fill: #94A3B8 !important;
+    }
+}
+</style>
+""", unsafe_allow_html=True)
             st.markdown("""
 **국민이전계정(NTA)은 무엇을 보여주는가?**
 
@@ -11438,31 +11464,6 @@ elif selected_page == "통계":
 
 자료: 국가데이터처 「2024년 국민이전계정」(2026. 9. 17. 발표). [보도자료](https://mods.go.kr/board.es?act=view&bid=11898&list_no=447028&mid=a10301130100) · [원문 PDF](https://mods.go.kr/boardDownload.es?bid=11898&list_no=447028&seq=3)
     """)
-            st.plotly_chart(
-                build_official_nta_chart(),
-                use_container_width=True,
-                config={
-                    "displayModeBar": False,
-                    "scrollZoom": False,
-                    "doubleClick": False,
-                    "showAxisDragHandles": False,
-                },
-                key="stats_report_nta_lifecycle_chart",
-            )
-            st.markdown("""
-<style>
-@media (prefers-color-scheme: light) {
-    .st-key-stats_report_nta_lifecycle_chart .legendtext {
-        fill: #64748B !important;
-    }
-}
-@media (prefers-color-scheme: dark) {
-    .st-key-stats_report_nta_lifecycle_chart .legendtext {
-        fill: #94A3B8 !important;
-    }
-}
-</style>
-""", unsafe_allow_html=True)
 
         #--------------------------------------------------------
         # 6.06.02.00 | NCH-0001
