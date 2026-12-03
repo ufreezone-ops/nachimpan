@@ -3412,30 +3412,36 @@ def _build_retirement_expense_chart(key):
     two_person = [324.27, 262.55, 221.71, 195.72, 161.91]
 
     fig = go.Figure()
+    # 원자료의 정밀도는 유지하고, 화면 표시값만 10만 원 단위로 반올림한다.
+    one_person_display = [round(value, -1) for value in one_person]
+    two_person_display = [round(value, -1) for value in two_person]
+
     fig.add_trace(go.Bar(
         name="1인 가구",
         x=ages,
         y=one_person,
+        customdata=one_person_display,
         marker_color="#3B82F6",
-        text=[f"{value:.2f}" for value in one_person],
+        text=[f"{value:.0f}" for value in one_person_display],
         textposition="outside",
         textfont=dict(size=11),
-        hovertemplate="%{x}<br>1인 가구: %{y:.2f}만 원<extra></extra>",
+        hovertemplate="%{x}<br>1인 가구: %{customdata:.0f}만 원<extra></extra>",
     ))
     fig.add_trace(go.Bar(
         name="2인 가구",
         x=ages,
         y=two_person,
+        customdata=two_person_display,
         marker_color="#16A34A",
-        text=[f"{value:.2f}" for value in two_person],
+        text=[f"{value:.0f}" for value in two_person_display],
         textposition="outside",
         textfont=dict(size=11),
-        hovertemplate="%{x}<br>2인 가구: %{y:.2f}만 원<extra></extra>",
+        hovertemplate="%{x}<br>2인 가구: %{customdata:.0f}만 원<extra></extra>",
     ))
     fig.update_layout(
         barmode="group",
         height=350,
-        margin=dict(l=12, r=12, t=24, b=12),
+        margin=dict(l=4, r=4, t=24, b=30),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(color="#64748B", size=12),
@@ -3446,9 +3452,15 @@ def _build_retirement_expense_chart(key):
             xanchor="right",
             x=1,
         ),
-        xaxis=dict(title=None, fixedrange=True, tickfont=dict(size=11)),
+        xaxis=dict(
+            title=None,
+            fixedrange=True,
+            tickfont=dict(size=11),
+            tickangle=0,
+            automargin=True,
+        ),
         yaxis=dict(
-            title="월 가계지출 (만 원)",
+            title=None,
             rangemode="tozero",
             range=[0, 380],
             gridcolor="rgba(148,163,184,0.22)",
@@ -3506,13 +3518,13 @@ def _render_retirement_explorer_report(source_id):
 
 **2024년 연령대별 월 가계지출 가중중위값**
 
-| 가구주 연령 | 1인 가구 | 2인 가구 |
+| 연령 | 1인 가구 | 2인 가구 |
 |---|---:|---:|
-| 60–64세 | 161.83만 원 | 324.27만 원 |
-| 65–69세 | 159.16만 원 | 262.55만 원 |
-| 70–74세 | 124.42만 원 | 221.71만 원 |
-| 75–79세 | 112.79만 원 | 195.72만 원 |
-| 80세 이상 | 101.82만 원 | 161.91만 원 |
+| 60–64세 | 160만 원 | 320만 원 |
+| 65–69세 | 160만 원 | 260만 원 |
+| 70–74세 | 120만 원 | 220만 원 |
+| 75–79세 | 110만 원 | 200만 원 |
+| 80세 이상 | 100만 원 | 160만 원 |
 
 **화면의 ‘은퇴 후 월 생활비’ 입력값은 어떻게 쓰이나요?**
 
@@ -11619,13 +11631,13 @@ elif selected_page == "통계":
 
 **2024년 연령대별 월 가계지출 가중중위값**
 
-| 가구주 연령 | 1인 가구 | 2인 가구 |
+| 연령 | 1인 가구 | 2인 가구 |
 |---|---:|---:|
-| 60–64세 | 161.83만 원 | 324.27만 원 |
-| 65–69세 | 159.16만 원 | 262.55만 원 |
-| 70–74세 | 124.42만 원 | 221.71만 원 |
-| 75–79세 | 112.79만 원 | 195.72만 원 |
-| 80세 이상 | 101.82만 원 | 161.91만 원 |
+| 60–64세 | 160만 원 | 320만 원 |
+| 65–69세 | 160만 원 | 260만 원 |
+| 70–74세 | 120만 원 | 220만 원 |
+| 75–79세 | 110만 원 | 200만 원 |
+| 80세 이상 | 100만 원 | 160만 원 |
 
 **화면의 ‘은퇴 후 월 생활비’ 입력값은 어떻게 쓰이나요?**
 
