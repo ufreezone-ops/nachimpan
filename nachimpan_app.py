@@ -11438,6 +11438,31 @@ elif selected_page == "통계":
 
 자료: 국가데이터처 「2024년 국민이전계정」(2026. 9. 17. 발표). [보도자료](https://mods.go.kr/board.es?act=view&bid=11898&list_no=447028&mid=a10301130100) · [원문 PDF](https://mods.go.kr/boardDownload.es?bid=11898&list_no=447028&seq=3)
     """)
+            st.plotly_chart(
+                build_official_nta_chart(),
+                use_container_width=True,
+                config={
+                    "displayModeBar": False,
+                    "scrollZoom": False,
+                    "doubleClick": False,
+                    "showAxisDragHandles": False,
+                },
+                key="stats_report_nta_lifecycle_chart",
+            )
+            st.markdown("""
+<style>
+@media (prefers-color-scheme: light) {
+    .st-key-stats_report_nta_lifecycle_chart .legendtext {
+        fill: #64748B !important;
+    }
+}
+@media (prefers-color-scheme: dark) {
+    .st-key-stats_report_nta_lifecycle_chart .legendtext {
+        fill: #94A3B8 !important;
+    }
+}
+</style>
+""", unsafe_allow_html=True)
 
         #--------------------------------------------------------
         # 6.06.02.00 | NCH-0001
