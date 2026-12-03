@@ -3485,6 +3485,74 @@ def _build_retirement_expense_chart(key):
     )
 
 
+def _build_older_work_income_chart(key):
+    """연령대별 전체·남성·여성 임금근로일자리 월평균 보수를 비교한다."""
+    ages = ["20대", "30대", "40대", "50대", "60대", "70세 이상"]
+    total = [271, 397, 469, 445, 293, 165]
+    men = [286, 428, 544, 548, 362, 234]
+    women = [255, 354, 363, 306, 200, 95]
+    total_rounded = [int((value + 5) // 10 * 10) for value in total]
+
+    fig = go.Figure()
+    fig.add_trace(go.Bar(
+        x=ages,
+        y=total,
+        name="전체",
+        marker_color="#3977A8",
+        text=[f"{value:,}" for value in total_rounded],
+        textposition="outside",
+        textfont=dict(size=12),
+        hovertemplate="%{x}<br>전체 월평균 보수: %{y:,}만 원<extra></extra>",
+    ))
+    fig.add_trace(go.Scatter(
+        x=ages,
+        y=men,
+        name="남성",
+        mode="lines+markers",
+        line=dict(color="#D28A38", width=2.5),
+        marker=dict(size=7),
+        hovertemplate="%{x}<br>남성 월평균 보수: %{y:,}만 원<extra></extra>",
+    ))
+    fig.add_trace(go.Scatter(
+        x=ages,
+        y=women,
+        name="여성",
+        mode="lines+markers",
+        line=dict(color="#A66B9A", width=2.5),
+        marker=dict(size=7),
+        hovertemplate="%{x}<br>여성 월평균 보수: %{y:,}만 원<extra></extra>",
+    ))
+    fig.update_layout(
+        height=360,
+        margin=dict(l=8, r=8, t=34, b=8),
+        plot_bgcolor="rgba(0,0,0,0)",
+        paper_bgcolor="rgba(0,0,0,0)",
+        font=dict(size=12),
+        legend=dict(orientation="h", y=1.12, x=0, xanchor="left"),
+        bargap=0.42,
+        yaxis=dict(
+            title=None,
+            showgrid=False,
+            zeroline=False,
+            showline=False,
+            ticks="outside",
+            rangemode="tozero",
+        ),
+        xaxis=dict(
+            title=None,
+            showgrid=False,
+            zeroline=False,
+            showline=False,
+            tickfont=dict(size=12),
+        ),
+    )
+    st.plotly_chart(
+        fig,
+        use_container_width=True,
+        config={"displayModeBar": False, "scrollZoom": False},
+        key=key,
+    )
+
 def _render_retirement_explorer_report(source_id):
     """은퇴 생활비 나침반에서 여는 보고서 본문을 팝업 안에 표시한다."""
     if source_id == "6050500-01":
@@ -3883,71 +3951,7 @@ def _render_retirement_explorer_report(source_id):
 ※ 보도자료의 주요 결과와 정식 연구보고서의 조사 개요를 참고했습니다. 수치별 정의·분모는 원문 기준을 따르며, 서로 다른 조사 단위의 평균을 직접 비교하지 않습니다.
                 """, unsafe_allow_html=True)
     elif source_id == "6051000-00":
-        _older_work_ages = ["20대", "30대", "40대", "50대", "60대", "70세 이상"]
-        _older_work_total = [271, 397, 469, 445, 293, 165]
-        _older_work_men = [286, 428, 544, 548, 362, 234]
-        _older_work_women = [255, 354, 363, 306, 200, 95]
-        _older_work_total_rounded = [int((v + 5) // 10 * 10) for v in _older_work_total]
-
-        _older_work_fig = go.Figure()
-        _older_work_fig.add_trace(go.Bar(
-            x=_older_work_ages,
-            y=_older_work_total,
-            name="전체",
-            marker_color="#3977A8",
-            text=[f"{v:,}" for v in _older_work_total_rounded],
-            textposition="outside",
-            textfont=dict(size=12),
-            hovertemplate="%{x}<br>전체 월평균 보수: %{y:,}만 원<extra></extra>",
-        ))
-        _older_work_fig.add_trace(go.Scatter(
-            x=_older_work_ages,
-            y=_older_work_men,
-            name="남성",
-            mode="lines+markers",
-            line=dict(color="#D28A38", width=2.5),
-            marker=dict(size=7),
-            hovertemplate="%{x}<br>남성 월평균 보수: %{y:,}만 원<extra></extra>",
-        ))
-        _older_work_fig.add_trace(go.Scatter(
-            x=_older_work_ages,
-            y=_older_work_women,
-            name="여성",
-            mode="lines+markers",
-            line=dict(color="#A66B9A", width=2.5),
-            marker=dict(size=7),
-            hovertemplate="%{x}<br>여성 월평균 보수: %{y:,}만 원<extra></extra>",
-        ))
-        _older_work_fig.update_layout(
-            height=360,
-            margin=dict(l=8, r=8, t=34, b=8),
-            plot_bgcolor="rgba(0,0,0,0)",
-            paper_bgcolor="rgba(0,0,0,0)",
-            font=dict(size=12),
-            legend=dict(orientation="h", y=1.12, x=0, xanchor="left"),
-            bargap=0.42,
-            yaxis=dict(
-                title=None,
-                showgrid=False,
-                zeroline=False,
-                showline=False,
-                ticks="outside",
-                rangemode="tozero",
-            ),
-            xaxis=dict(
-                title=None,
-                showgrid=False,
-                zeroline=False,
-                showline=False,
-                tickfont=dict(size=12),
-            ),
-        )
-        st.plotly_chart(
-            _older_work_fig,
-            use_container_width=True,
-            config={"displayModeBar": False, "scrollZoom": False},
-            key="older_work_income_mixed_chart",
-        )
+        _build_older_work_income_chart("older_work_income_mixed_chart")
 
         st.markdown("""
 **고령층은 몇 살까지 일하고, 얼마나 벌까요?** 이 자료는 고령층의 근로 현실과 계속 일하고 싶은 연령, 연령대별 임금근로소득을 함께 살펴봅니다.
@@ -11745,71 +11749,7 @@ elif selected_page == "통계":
         #--------------------------------------------------------
         st.markdown('<div id="stats-anchor-older-work" style="scroll-margin-top: 150px;"></div>', unsafe_allow_html=True)
         with st.popover(_stats_label("6051000-00")):
-            _older_work_ages = ["20대", "30대", "40대", "50대", "60대", "70세 이상"]
-            _older_work_total = [271, 397, 469, 445, 293, 165]
-            _older_work_men = [286, 428, 544, 548, 362, 234]
-            _older_work_women = [255, 354, 363, 306, 200, 95]
-            _older_work_total_rounded = [int((v + 5) // 10 * 10) for v in _older_work_total]
-
-            _older_work_fig = go.Figure()
-            _older_work_fig.add_trace(go.Bar(
-                x=_older_work_ages,
-                y=_older_work_total,
-                name="전체",
-                marker_color="#3977A8",
-                text=[f"{v:,}" for v in _older_work_total_rounded],
-                textposition="outside",
-                textfont=dict(size=12),
-                hovertemplate="%{x}<br>전체 월평균 보수: %{y:,}만 원<extra></extra>",
-            ))
-            _older_work_fig.add_trace(go.Scatter(
-                x=_older_work_ages,
-                y=_older_work_men,
-                name="남성",
-                mode="lines+markers",
-                line=dict(color="#D28A38", width=2.5),
-                marker=dict(size=7),
-                hovertemplate="%{x}<br>남성 월평균 보수: %{y:,}만 원<extra></extra>",
-            ))
-            _older_work_fig.add_trace(go.Scatter(
-                x=_older_work_ages,
-                y=_older_work_women,
-                name="여성",
-                mode="lines+markers",
-                line=dict(color="#A66B9A", width=2.5),
-                marker=dict(size=7),
-                hovertemplate="%{x}<br>여성 월평균 보수: %{y:,}만 원<extra></extra>",
-            ))
-            _older_work_fig.update_layout(
-                height=360,
-                margin=dict(l=8, r=8, t=34, b=8),
-                plot_bgcolor="rgba(0,0,0,0)",
-                paper_bgcolor="rgba(0,0,0,0)",
-                font=dict(size=12),
-                legend=dict(orientation="h", y=1.12, x=0, xanchor="left"),
-                bargap=0.42,
-                yaxis=dict(
-                    title=None,
-                    showgrid=False,
-                    zeroline=False,
-                    showline=False,
-                    ticks="outside",
-                    rangemode="tozero",
-                ),
-                xaxis=dict(
-                    title=None,
-                    showgrid=False,
-                    zeroline=False,
-                    showline=False,
-                    tickfont=dict(size=12),
-                ),
-            )
-            st.plotly_chart(
-                _older_work_fig,
-                use_container_width=True,
-                config={"displayModeBar": False, "scrollZoom": False},
-                key="older_work_income_stats_chart",
-            )
+            _build_older_work_income_chart("older_work_income_stats_chart")
 
             st.markdown("""
 **고령층은 몇 살까지 일하고, 얼마나 벌까요?** 이 자료는 고령층의 근로 현실과 계속 일하고 싶은 연령, 연령대별 임금근로소득을 함께 살펴봅니다.
