@@ -3405,6 +3405,70 @@ def build_cumulative_nta_chart():
     return fig_official_nta
 
 
+def _build_retirement_expense_chart(key):
+    """2024년 연령대별 월 가계지출 가중중위값을 1·2인 가구 막대그래프로 표시한다."""
+    ages = ["60–64세", "65–69세", "70–74세", "75–79세", "80세 이상"]
+    one_person = [161.83, 159.16, 124.42, 112.79, 101.82]
+    two_person = [324.27, 262.55, 221.71, 195.72, 161.91]
+
+    fig = go.Figure()
+    fig.add_trace(go.Bar(
+        name="1인 가구",
+        x=ages,
+        y=one_person,
+        marker_color="#3B82F6",
+        text=[f"{value:.2f}" for value in one_person],
+        textposition="outside",
+        textfont=dict(size=11),
+        hovertemplate="%{x}<br>1인 가구: %{y:.2f}만 원<extra></extra>",
+    ))
+    fig.add_trace(go.Bar(
+        name="2인 가구",
+        x=ages,
+        y=two_person,
+        marker_color="#16A34A",
+        text=[f"{value:.2f}" for value in two_person],
+        textposition="outside",
+        textfont=dict(size=11),
+        hovertemplate="%{x}<br>2인 가구: %{y:.2f}만 원<extra></extra>",
+    ))
+    fig.update_layout(
+        barmode="group",
+        height=350,
+        margin=dict(l=12, r=12, t=24, b=12),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#64748B", size=12),
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="right",
+            x=1,
+        ),
+        xaxis=dict(title=None, fixedrange=True, tickfont=dict(size=11)),
+        yaxis=dict(
+            title="월 가계지출 (만 원)",
+            rangemode="tozero",
+            range=[0, 380],
+            gridcolor="rgba(148,163,184,0.22)",
+            fixedrange=True,
+        ),
+        uniformtext=dict(minsize=9, mode="show"),
+    )
+    st.plotly_chart(
+        fig,
+        use_container_width=True,
+        config={
+            "displayModeBar": False,
+            "scrollZoom": False,
+            "doubleClick": False,
+            "showAxisDragHandles": False,
+        },
+        key=key,
+    )
+
+
 def _render_retirement_explorer_report(source_id):
     """은퇴 생활비 나침반에서 여는 보고서 본문을 팝업 안에 표시한다."""
     if source_id == "6050500-01":
@@ -3434,6 +3498,7 @@ def _render_retirement_explorer_report(source_id):
 자료: [국토교통부 「2024년도 주거실태조사 결과」(2025.11.17.)](https://www.molit.go.kr/USR/NEWS/dtl.jsp?id=95091415&lcmspage=2)
 """)
     elif source_id == "6050400-01":
+        _build_retirement_expense_chart("report_retirement_expense_chart")
         st.markdown("""
 **은퇴 후 생활비는 한 가지 금액으로 고정되지 않습니다.**
 
@@ -11546,6 +11611,7 @@ elif selected_page == "통계":
             unsafe_allow_html=True,
         )
         with st.popover(_stats_label("6050400-01")):
+            _build_retirement_expense_chart("stats_retirement_expense_chart")
             st.markdown("""
 **은퇴 후 생활비는 한 가지 금액으로 고정되지 않습니다.**
 
