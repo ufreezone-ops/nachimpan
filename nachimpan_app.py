@@ -3923,12 +3923,13 @@ def _render_retirement_explorer_report(source_id):
 
 국가데이터처 「2024년 임금근로일자리 소득(보수) 결과」의 성별·연령대별 월평균 보수를 그래프로 비교했습니다.
 
-```python
+""")
+
 _older_work_ages = ["20대", "30대", "40대", "50대", "60대", "70세 이상"]
 _older_work_total = [271, 397, 469, 445, 293, 165]
 _older_work_men = [286, 428, 544, 548, 362, 234]
 _older_work_women = [255, 354, 363, 306, 200, 95]
-_older_work_total_rounded = [int(round(v / 10) * 10) for v in _older_work_total]
+_older_work_total_rounded = [int((v + 5) // 10 * 10) for v in _older_work_total]
 
 _older_work_fig = go.Figure()
 _older_work_fig.add_trace(go.Bar(
@@ -3989,7 +3990,8 @@ st.plotly_chart(
     config={"displayModeBar": False, "scrollZoom": False},
     key="older_work_income_mixed_chart",
 )
-```
+
+st.markdown("""
 
 전체 평균보수는 막대로, 남성과 여성은 수치 라벨 없이 꺾은선으로 표시했습니다. 막대 위 숫자만 10만 원 단위로 반올림했으며, 그래프의 실제 값과 아래 표의 원자료 값은 반올림하지 않았습니다.
 
@@ -11781,12 +11783,13 @@ elif selected_page == "통계":
 
 국가데이터처 「2024년 임금근로일자리 소득(보수) 결과」의 성별·연령대별 월평균 보수를 그래프로 비교했습니다.
 
-```python
+""")
+
 _older_work_ages = ["20대", "30대", "40대", "50대", "60대", "70세 이상"]
 _older_work_total = [271, 397, 469, 445, 293, 165]
 _older_work_men = [286, 428, 544, 548, 362, 234]
 _older_work_women = [255, 354, 363, 306, 200, 95]
-_older_work_total_rounded = [int(round(v / 10) * 10) for v in _older_work_total]
+_older_work_total_rounded = [int((v + 5) // 10 * 10) for v in _older_work_total]
 
 _older_work_fig = go.Figure()
 _older_work_fig.add_trace(go.Bar(
@@ -11847,7 +11850,8 @@ st.plotly_chart(
     config={"displayModeBar": False, "scrollZoom": False},
     key="older_work_income_mixed_chart",
 )
-```
+
+st.markdown("""
 
 전체 평균보수는 막대로, 남성과 여성은 수치 라벨 없이 꺾은선으로 표시했습니다. 막대 위 숫자만 10만 원 단위로 반올림했으며, 그래프의 실제 값과 아래 표의 원자료 값은 반올림하지 않았습니다.
 
