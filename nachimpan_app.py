@@ -12032,6 +12032,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
         #--------------------------------------------------------
         st.markdown('<div id="stats-anchor-income-statistics" style="scroll-margin-top: 150px;"></div>', unsafe_allow_html=True)
         with st.popover(_stats_label("6050700-00")):
+            _build_older_work_income_chart("stats_income_wage_age_chart")
             st.markdown("""
 **1. 연령별 임금 통계 — 같은 해, 서로 다른 연령대의 소득 수준**
 
