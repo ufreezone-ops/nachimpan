@@ -8273,13 +8273,13 @@ if selected_page == "우리집 가계부":
 
 
 #--------------------------------------------------------
-# 6.01.09 | 고급 모드 — 우리 가정 생애 소득(예상) 차트
+# 6.01.09 | 고급 모드 — 우리집 소득곡선 차트
 #--------------------------------------------------------
         # [6.01.09.01] 생애 소득 제목·나침반 통합 버튼
         with st.container(horizontal=True, vertical_alignment="center", gap=None, key="lifetime-income-title-row"):
             if not st.session_state.get("_retirement_explorer_open", False):
                 if st.button(
-                    "우리 가정 생애 소득(예상) 🧭",
+                    "우리집 소득곡선 🧭",
                     key="source_lifetime_income_guide",
                     help="생애 소득곡선과 연결된 보고서·통계 자료 살펴보기",
                     type="tertiary",
@@ -8654,7 +8654,8 @@ if selected_page == "우리집 가계부":
                 yanchor="bottom",
                 y=1.02,
                 xanchor="center",
-                x=0.5
+                x=0.5,
+                font=dict(size=12, color="#FFFFFF")
             ),
             hovermode="x unified"
         )
