@@ -300,12 +300,22 @@ footer {
     margin-top: -0.75rem !important;
 }
 /* 생애주기 재정곡선과 누적 생애주기 차트의 전체 클릭 영역 안내 */
+/* Plotly 차트에서는 세로 페이지 스크롤을 브라우저에 맡기고,
+   차트 내부의 핀치·드래그 확대/축소 제스처는 시작되지 않도록 한다.
+   pan-y는 세로 패닝만 허용하므로 pinch-zoom 및 차트의 가로 드래그를 허용하지 않는다. */
+[data-testid="stPlotlyChart"],
+[data-testid="stPlotlyChart"] *,
 .st-key-life_cycle_finance_chart,
 .st-key-life_cycle_finance_chart *,
 .st-key-nta_cumulative_chart,
 .st-key-nta_cumulative_chart * {
+    touch-action: pan-y !important;
+}
+.st-key-life_cycle_finance_chart,
+.st-key-life_cycle_finance_chart *,
+.st-key-nta_cumulative_chart,
+.st-key-nta-cumulative_chart * {
     cursor: pointer !important;
-    touch-action: manipulation;
 }
 .st-key-life-cycle-finance-report-dialog [data-testid="stButton"] button,
 .st-key-event-bubble-report-dialog [data-testid="stButton"] button,
