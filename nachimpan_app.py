@@ -3554,7 +3554,11 @@ def _build_older_work_income_chart(key):
     )
 
 def _render_retirement_explorer_report(source_id):
-    """은퇴 생활비 나침반에서 여는 보고서 본문을 팝업 안에 표시한다."""
+    """은퇴 생활비 나침반에서 여는 보고서 본문을 팝업 안에 표시한다.
+
+    6051000-00은 그래프 소스를 Markdown 본문에 넣지 않고,
+    _build_older_work_income_chart()의 실행 결과만 별도 렌더링한다.
+    """
     if source_id == "6050500-01":
         st.markdown("""
 **주택 구입자금과 대출 상환의 기준**
