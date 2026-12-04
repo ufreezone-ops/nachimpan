@@ -3562,7 +3562,10 @@ def _render_retirement_explorer_report(source_id):
     _by_source, _, _ = _nachimpan_master_resource_maps()
     _record = _by_source.get(str(source_id or "").strip())
     if _record:
-        st.markdown(f"## {_record.get('title', '자료')}")
+        st.markdown(
+            f'<div style="font-size:1.25rem; font-weight:750; line-height:1.35; margin:0 0 0.85rem 0;">{_record.get("title", "자료")}</div>',
+            unsafe_allow_html=True,
+        )
 
     if source_id == "6050500-01":
         st.markdown("""
@@ -11757,7 +11760,7 @@ elif selected_page == "통계":
         # 6.06.10.00 | NCH-0003
         #--------------------------------------------------------
         st.markdown('<div id="stats-anchor-older-work" style="scroll-margin-top: 150px;"></div>', unsafe_allow_html=True)
-        with st.popover(_stats_label("6051000-00")):
+        with st.popover(_stats_label("6051000-00"), width="large"):
             _render_retirement_explorer_report("6051000-00")
 
         #--------------------------------------------------------
