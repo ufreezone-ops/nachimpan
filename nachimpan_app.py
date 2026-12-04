@@ -3554,11 +3554,16 @@ def _build_older_work_income_chart(key):
     )
 
 def _render_retirement_explorer_report(source_id):
-    """은퇴 생활비 나침반에서 여는 보고서 본문을 팝업 안에 표시한다.
+    """자료보기와 통계 창에서 동일한 제목·본문 순서로 보고서를 표시한다.
 
     6051000-00은 그래프 소스를 Markdown 본문에 넣지 않고,
     _build_older_work_income_chart()의 실행 결과만 별도 렌더링한다.
     """
+    _by_source, _, _ = _nachimpan_master_resource_maps()
+    _record = _by_source.get(str(source_id or "").strip())
+    if _record:
+        st.markdown(f"## {_record.get('title', '자료')}")
+
     if source_id == "6050500-01":
         st.markdown("""
 **주택 구입자금과 대출 상환의 기준**
@@ -5617,10 +5622,10 @@ def _show_retirement_report_dialog():
         st.error("현재 자료가 마스터 원장에 등록되어 있지 않습니다.")
         return
 
-    st.markdown(f"## {_record.get('title', '자료')}")
     if _record.get("resource_type") == "보고서":
         _render_retirement_explorer_report(_source_id)
     else:
+        st.markdown(f"## {_record.get('title', '자료')}")
         st.caption(f"{_record.get('continent', '')} · {_record.get('resource_type', '')} · {_record.get('file_format', '')}")
         _relative_path = _record.get("file_path", "")
         _file_path = Path(__file__).resolve().parent / _relative_path if _relative_path else None
