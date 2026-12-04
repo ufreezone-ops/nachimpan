@@ -3637,8 +3637,7 @@ def _render_related_report_link(target_source_id, target_title, button_key, numb
 def _render_retirement_explorer_report(source_id):
     """자료보기와 통계 창에서 동일한 제목·본문 순서로 보고서를 표시한다.
 
-    6051000-00은 그래프 소스를 Markdown 본문에 넣지 않고,
-    _build_older_work_income_chart()의 실행 결과만 별도 렌더링한다.
+    6050700-00은 연령별 임금 차트를 별도 렌더링한다.
     """
     _by_source, _, _ = _nachimpan_master_resource_maps()
     _record = _by_source.get(str(source_id or "").strip())
