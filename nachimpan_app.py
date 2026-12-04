@@ -3583,6 +3583,57 @@ def _build_older_work_income_chart(key):
         key=key,
     )
 
+def _render_related_report_link(target_source_id, target_title, button_key, number):
+    """보고서 하단에 같은 형식의 '함께 읽을 보고서' 연결을 표시한다."""
+    st.markdown("---")
+    st.markdown("### 함께 읽을 보고서")
+    st.markdown(f"""
+<style>
+.st-key-{button_key} [data-testid="stButton"] {{ width:100% !important; }}
+.st-key-{button_key} [data-testid="stButton"] button {{
+    display:flex !important; width:100% !important; height:auto !important;
+    min-height:30px !important; align-items:flex-start !important;
+    justify-content:flex-start !important; gap:8px !important;
+    text-align:left !important; white-space:normal !important;
+    padding:2px 0 !important; border:0 !important;
+    background:transparent !important; box-shadow:none !important;
+}}
+.st-key-{button_key} [data-testid="stButton"] button::before {{
+    content:"{number}" !important;
+    display:inline-flex !important; flex:0 0 22px !important;
+    width:22px !important; height:22px !important;
+    align-items:center !important; justify-content:center !important;
+    box-sizing:border-box !important; border-radius:50% !important;
+    background:#0066A6 !important; color:#FFFFFF !important;
+    font-size:11px !important; font-weight:850 !important;
+    line-height:1 !important;
+}}
+.st-key-{button_key} [data-testid="stButton"] button:hover {{
+    border:0 !important; background:transparent !important;
+    box-shadow:none !important; text-decoration:underline !important;
+}}
+.st-key-{button_key} [data-testid="stButton"] button > div {{
+    flex:1 1 auto !important; min-width:0 !important;
+    display:flex !important; align-items:flex-start !important;
+    justify-content:flex-start !important; text-align:left !important;
+}}
+.st-key-{button_key} [data-testid="stButton"] button [data-testid="stMarkdownContainer"],
+.st-key-{button_key} [data-testid="stButton"] button p {{
+    display:block !important; width:100% !important; margin:0 !important;
+    text-align:left !important; white-space:normal !important;
+    overflow-wrap:anywhere !important;
+}}
+</style>
+""", unsafe_allow_html=True)
+    if st.button(target_title, key=button_key, use_container_width=True):
+        st.session_state["_retirement_explorer_source_id"] = target_source_id
+        st.session_state.pop("_retirement_explorer_resource_id", None)
+        _history = st.session_state.get("_retirement_explorer_history", [])
+        if not _history or _history[-1] != target_source_id:
+            st.session_state["_retirement_explorer_history"] = _history + [target_source_id]
+        st.rerun()
+
+
 def _render_retirement_explorer_report(source_id):
     """자료보기와 통계 창에서 동일한 제목·본문 순서로 보고서를 표시한다.
 
@@ -3993,8 +4044,6 @@ def _render_retirement_explorer_report(source_id):
 ※ 보도자료의 주요 결과와 정식 연구보고서의 조사 개요를 참고했습니다. 수치별 정의·분모는 원문 기준을 따르며, 서로 다른 조사 단위의 평균을 직접 비교하지 않습니다.
                 """, unsafe_allow_html=True)
     elif source_id == "6051000-00":
-        _build_older_work_income_chart("older_work_income_mixed_chart")
-
         st.markdown("""
 ### ① 고령층 고용 현황(2026년)
 
@@ -4031,7 +4080,7 @@ def _render_retirement_explorer_report(source_id):
 
 ### ④ 연령대별 소득은 어떻게 달라질까?
 
-국가데이터처 「2024년 임금근로일자리 소득(보수) 결과」의 성별·연령대별 월평균 보수를 그래프로 비교했습니다.
+국가데이터처 「2024년 임금근로일자리 소득(보수) 결과」의 성별·연령대별 월평균 보수를 표로 비교했습니다.
 
 """)
 
@@ -4262,6 +4311,7 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 - OECD 「Pensions at a Glance 2025: Korea」. [국가별 보고서](https://www.oecd.org/en/publications/pensions-at-a-glance-2025-country-notes_8a53ef12-en/korea-republic-of_5cd52913-en.html)
         """)
     elif source_id == "6050700-00":
+        _build_older_work_income_chart("income_wage_age_chart")
         st.markdown("""
 **1. 연령별 임금 통계 — 같은 해, 서로 다른 연령대의 소득 수준**
 
@@ -4314,6 +4364,10 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 - [고용노동부 「사업체노동력조사」 임금총액 통계](https://www.index.go.kr/unity/potal/eNara/sub/showStblGams3.do?freq=Y&idx_cd=1485&period=2011%3A2025&stts_cd=148505)
 - 기준데이터: `연령별_임금근로소득_평균값_2024.csv`
         """)
+        _render_related_report_link(
+            "6050600-00", "동시성과 통시성",
+            "income_wage_to_time_adjustment_report", "4",
+        )
     elif source_id == "6051200-00":
         st.markdown("""
 ### 기존 가구소득 곡선은 어떻게 만들어지나요?
@@ -4728,6 +4782,10 @@ OECD 「Pensions at a Glance 2025: Korea」는 2024년 한국의 실질 노동�
 
 따라서 현 단계에서는 통시성 보정식을 성급히 바꾸지 않습니다. 대신 미래 명목금액과 현재 구매력의 차이, 실질임금 상승이 잉여소득에 미치는 영향을 명확히 설명하는 것을 우선합니다.
     """)
+        _render_related_report_link(
+            "6050700-00", "연령별 임금과 임금지수",
+            "time_adjustment_to_income_wage_report", "1",
+        )
     elif source_id == "6050200-00":
         st.markdown("""
 **Σ(소득 − 소비) : 누적 수지**
