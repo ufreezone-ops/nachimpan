@@ -3255,6 +3255,7 @@ def build_official_nta_chart():
                 font=dict(size=12, color="#F1F5F9"),
                 traceorder="normal"
             ),
+            dragmode=False,
             hovermode="x unified"
         )
         return fig_official_nta
@@ -8591,6 +8592,7 @@ if selected_page == "우리집 가계부":
                 xanchor="center",
                 x=0.5
             ),
+            dragmode=False,
             hovermode="x unified"
         )
 
@@ -10585,6 +10587,7 @@ elif selected_page == "우리집 재정곡선":
                 itemclick=False,
                 itemdoubleclick=False,
             ),
+            dragmode=False,
             hovermode="closest",
             clickmode="event",
         )
