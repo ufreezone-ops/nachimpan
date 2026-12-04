@@ -8631,7 +8631,8 @@ if selected_page == "우리집 가계부":
             plot_bgcolor="rgba(0,0,0,0)",
             font=dict(color="#E2E8F0", size=12),
             xaxis=dict(
-                title="내 나이(세)",
+                title=dict(text="내 나이(세)", font=dict(color="#FFFFFF")),
+                tickfont=dict(color="#FFFFFF"),
                 unifiedhovertitle=dict(
                     text="내 나이: %{x}세"
                 ),
@@ -8643,7 +8644,8 @@ if selected_page == "우리집 가계부":
                 fixedrange=True
             ),
             yaxis=dict(
-                title="연간 소득 (만원)",
+                title=dict(text="연간 소득 (만원)", font=dict(color="#FFFFFF")),
+                tickfont=dict(color="#FFFFFF"),
                 rangemode="tozero",
                 tickformat=",",
                 gridcolor="rgba(100, 116, 139, 0.2)",
