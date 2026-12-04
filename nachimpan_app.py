@@ -11760,7 +11760,7 @@ elif selected_page == "통계":
         # 6.06.10.00 | NCH-0003
         #--------------------------------------------------------
         st.markdown('<div id="stats-anchor-older-work" style="scroll-margin-top: 150px;"></div>', unsafe_allow_html=True)
-        with st.popover(_stats_label("6051000-00"), width="large"):
+        with st.popover(_stats_label("6051000-00"), width=760):
             _render_retirement_explorer_report("6051000-00")
 
         #--------------------------------------------------------
