@@ -3255,7 +3255,6 @@ def build_official_nta_chart():
                 font=dict(size=12, color="#F1F5F9"),
                 traceorder="normal"
             ),
-            dragmode=False,
             hovermode="x unified"
         )
         return fig_official_nta
@@ -3560,6 +3559,7 @@ def _build_older_work_income_chart(key):
             showline=False,
             ticks="outside",
             rangemode="tozero",
+            fixedrange=True,
         ),
         xaxis=dict(
             title=None,
@@ -3567,12 +3567,19 @@ def _build_older_work_income_chart(key):
             zeroline=False,
             showline=False,
             tickfont=dict(size=12),
+            fixedrange=True,
         ),
+        dragmode=False,
     )
     st.plotly_chart(
         fig,
         use_container_width=True,
-        config={"displayModeBar": False, "scrollZoom": False},
+        config={
+            "displayModeBar": False,
+            "scrollZoom": False,
+            "doubleClick": False,
+            "showAxisDragHandles": False,
+        },
         key=key,
     )
 
@@ -8592,7 +8599,6 @@ if selected_page == "우리집 가계부":
                 xanchor="center",
                 x=0.5
             ),
-            dragmode=False,
             hovermode="x unified"
         )
 
@@ -10587,7 +10593,6 @@ elif selected_page == "우리집 재정곡선":
                 itemclick=False,
                 itemdoubleclick=False,
             ),
-            dragmode=False,
             hovermode="closest",
             clickmode="event",
         )
