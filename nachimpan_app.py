@@ -621,12 +621,15 @@ div.st-key-loan-payment-source-guide [data-testid="stPopoverButton"]:active {
     color: #555555 !important;
     -webkit-text-fill-color: #555555 !important;
 }
-/* 모바일 표 제스처: 두 손가락 확대·축소는 막고 표 내부 가로·세로 스와이프는 유지한다. */
+/* 모바일 표 제스처: 표 안에서 시작한 핀치 확대는 차단하고 한 손가락 스크롤은 허용한다.
+   Streamlit 표는 Markdown HTML 표와 Glide Data Grid(st.dataframe)가 서로 다른 DOM을 쓰므로
+   실제 터치 대상이 되는 셀·내부 요소까지 같은 정책을 적용한다. */
 [data-testid="stMarkdownContainer"] table,
-[data-testid="stDataFrame"] {
-    touch-action: pan-x pan-y !important;
-}
-[data-testid="stDataFrame"] canvas {
+[data-testid="stMarkdownContainer"] table *,
+[data-testid="stDataFrame"],
+[data-testid="stDataFrame"] *,
+[data-testid="stTable"],
+[data-testid="stTable"] * {
     touch-action: pan-x pan-y !important;
 }
 
